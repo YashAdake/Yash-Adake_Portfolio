@@ -243,7 +243,7 @@ The source lives in [cloudflare-worker-api.js](cloudflare-worker-api.js) (refere
 **Revert:**
 1. Change [js/core.js](js/core.js) line 14 back to the direct Google Script URL:
    ```js
-   const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxsmf3WbfwIp9PwrjvSdBMxPnJ7YqKw8xvJnz8gq7v8VWobzaU9zYqImiy2MSUFhpoJ/exec';
+   const SCRIPT_URL = 'https://script.google.com/macros/s/DEPLOYMENT_ID/exec';
    ```
 2. (Optional) Delete the Worker from Cloudflare dashboard → Workers & Pages → `yashadake-form` → Settings → Delete.
 

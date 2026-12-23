@@ -1,78 +1,40 @@
 name: Quality Checks
 
+# A real gate for the static site: the job fails if tools/check-site.mjs finds
+# a broken link, a missing required file, an oversized file, a script that does
+# not parse and so on. The full list of rules is at the top of that script.
+# No npm install: the script uses only the Node standard library.
+# Run the same check locally with: node tools/check-site.mjs
+
 on:
   push:
-    branches: ["prod", "V3.0.0.0", "V2.0.0.0", "main"]
+    branches: ["prod", "main"]
   pull_request:
-    branches: ["prod", "V3.0.0.0", "V2.0.0.0", "main"]
+    branches: ["prod", "main"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
     name: Validate & Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
-      - name: Verify CNAME exists
-        run: |
-          if [ ! -f CNAME ]; then
-            echo "::error::CNAME file missing — custom domain will break!"
-            exit 1
-          fi
-          echo "✓ CNAME: $(cat CNAME)"
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
 
-      - name: Verify .nojekyll exists
-        run: |
-          if [ ! -f .nojekyll ]; then
-            echo "::warning::Missing .nojekyll — GitHub Pages will run Jekyll unnecessarily"
-          else
-            echo "✓ .nojekyll present"
-          fi
-
-      - name: Check for large files (>300 KB)
-        run: |
-          echo "Scanning for files over 300 KB..."
-          FOUND=0
-          while IFS= read -r -d '' f; do
-            SIZE=$(du -k "$f" | cut -f1)
-            if [ "$SIZE" -gt 300 ]; then
-              echo "::warning file=$f::Large file: $f (${SIZE} KB) — consider converting to WebP or compressing"
-              FOUND=1
-            fi
-          done < <(find . -not -path './.git/*' -type f -print0)
-          if [ "$FOUND" -eq 0 ]; then
-            echo "✓ No oversized files found"
-          fi
-
-      - name: Check for dev files that should not be in web root
-        run: |
-          BAD_FILES=("HOW_TO_COMBINE_PARTS.txt" "IMPROVEMENTS_SUMMARY.md")
-          for f in "${BAD_FILES[@]}"; do
-            if [ -f "$f" ]; then
-              echo "::warning file=$f::Dev file '$f' is publicly served — remove it from the repo root"
-            fi
-          done
-          echo "✓ Dev file check complete"
-
-      - name: Verify critical HTML files exist
-        run: |
-          for f in index.html 404.html robots.txt sitemap.xml; do
-            if [ ! -f "$f" ]; then
-              echo "::error::Missing critical file: $f"
-              exit 1
-            fi
-            echo "✓ $f"
-          done
-
-      - name: Check sitemap does not contain fragment (hash) URLs
-        run: |
-          if grep -q '#' sitemap.xml; then
-            echo "::warning file=sitemap.xml::sitemap.xml contains fragment (#) URLs — search engines ignore these"
-          else
-            echo "✓ sitemap.xml is clean"
-          fi
-
-      - name: Summary
-        run: echo "✅ All quality checks passed for $(cat CNAME)"
+      - name: Check the site
+        run: node tools/check-site.mjs

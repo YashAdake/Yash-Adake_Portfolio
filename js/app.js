@@ -10,21 +10,23 @@
     const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const SCRIPT_URL = 'https://yashadake-form.yashadake91.workers.dev/';
+    // Site root as an absolute URL, taken from this script's own address, so
+    // links built here work from /work/ and /notes/ as well as from the home page.
+    const ROOT = new URL('..', (document.currentScript && document.currentScript.src) || location.href).href;
+    const IS_HOME = !!document.getElementById('home');
+    const store = {
+        get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+        set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
+    };
 
-    /* ---------- Preloader -------------------------------------- */
-    // Clear the loader as soon as the page is usable. Do NOT gate solely on
-    // window.load: on slow/stalled mobile networks a single trickling resource
-    // can delay (or prevent) `load`, trapping the loader on screen. This script
-    // is deferred, so by the time it runs the DOM is parsed and CSS is applied;
-    // a hard timeout fallback then guarantees the loader can never stick.
-    (function preloader() {
+    /* ---------- Intro mark -------------------------------------- */
+    // The intro dismisses itself with a CSS animation (css/site.css), so it can
+    // never trap the page if this script is slow, blocked or fails. Here we only
+    // take it out of the way of assistive tech once it has faded.
+    (function intro() {
         const el = $('#loading');
         if (!el) return;
-        let cleared = false;
-        const hide = () => { if (cleared) return; cleared = true; el.classList.add('done'); };
-        if (document.readyState === 'complete') hide();
-        else window.addEventListener('load', hide);
-        setTimeout(hide, 1500); // safety net: never trap the page behind the loader
+        el.addEventListener('animationend', (e) => { if (e.target === el) el.hidden = true; });
     })();
 
     /* ---------- Year ------------------------------------------- */
@@ -36,17 +38,23 @@
         const btn = $('#themeToggle');
         const use = $('#themeIcon use');
         if (!btn || !use) return;
-        const setIcon = (light) => use.setAttribute('href', light ? '#i-moon' : '#i-sun');
-        const stored = localStorage.getItem('theme');
-        const light = stored ? stored === 'light' : false;
+        const setIcon = (light) => {
+            use.setAttribute('href', light ? '#i-moon' : '#i-sun');
+            btn.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme');
+            btn.setAttribute('aria-pressed', String(light));
+        };
+        // The saved theme is applied by an inline script at the top of <body>
+        // (before first paint); this only keeps the control in step with it.
+        const light = store.get('theme') === 'light';
         document.body.classList.toggle('light-mode', light);
         setIcon(light);
         btn.addEventListener('click', () => {
             const isLight = document.body.classList.toggle('light-mode');
             setIcon(isLight);
-            localStorage.setItem('theme', isLight ? 'light' : 'dark');
+            store.set('theme', isLight ? 'light' : 'dark');
             const meta = $('meta[name="theme-color"]');
             if (meta) meta.setAttribute('content', isLight ? '#F6F7F9' : '#0B0E14');
+            document.dispatchEvent(new CustomEvent('theme:change'));
         });
     })();
 
@@ -75,15 +83,22 @@
         const toTop = $('#scrollToTop');
         const hint = $('.scroll-hint');
         const heroField = $('.hero-field');
+        // On a phone the page-view chip sits beside the portrait while the page is
+        // at the top (so it covers nothing), then moves to the corner (css/site.css).
+        const chip = IS_HOME ? $('#visitorCounter') : null;
+        if (chip) chip.classList.toggle('at-top', window.scrollY < 120);
         let docH = 0, ticking = false;
         const measure = () => { docH = document.documentElement.scrollHeight - window.innerHeight; };
         measure();
         window.addEventListener('resize', measure, { passive: true });
+        // The page grows as images load and sections are laid out: keep the length current.
+        if ('ResizeObserver' in window) new ResizeObserver(measure).observe(document.body);
 
         function frame() {
             const y = window.scrollY;
             if (nav) nav.classList.toggle('scrolled', y > 12);
             if (toTop) toTop.classList.toggle('visible', y > 600);
+            if (chip) chip.classList.toggle('at-top', y < 120);
             if (progress) progress.style.width = (docH > 0 ? (y / docH) * 100 : 0) + '%';
             if (hint) hint.style.opacity = y > 80 ? '0' : '';
             if (heroField && !prefersReduced && y < innerHeight) {
@@ -99,8 +114,37 @@
             window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' }));
     })();
 
-    /* ---------- Close mobile panel on any in-page anchor ------- */
-    // Native smooth scroll + scroll-padding-top handle the offset (CSS).
+    /* ---------- Smooth scrolling, armed after load ------------- */
+    // Native smooth scroll + scroll-padding-top handle in-page links (CSS). It is
+    // switched on only after the page has loaded, so arriving on /#writing from
+    // another page lands at once instead of animating down the whole page.
+    // The same moment also ends the first-paint shortcut: sections below the
+    // fold skip layout until then (content-visibility, css/site.css). Laying
+    // them out while the browser is idle makes every later jump exact.
+    (function settle() {
+        const root = document.documentElement;
+        const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 200));
+        const arm = () => idle(() => {
+            // Hold the visitor's place: note where something on screen sits, lay
+            // the page out, then put that same thing back where it was.
+            const y0 = window.scrollY;
+            let anchor = null, before = 0;
+            if (y0 > 0) {
+                // Something in the page itself, not the nav bar or the intro mark above it.
+                anchor = document.elementsFromPoint(window.innerWidth / 2, Math.min(window.innerHeight - 1, 120))
+                    .find(el => el.closest('main, footer')) || null;
+                if (anchor) before = anchor.getBoundingClientRect().top;
+            }
+            root.classList.add('laid-out');
+            if (anchor && Math.abs(window.scrollY - y0) < 2) {
+                const drift = anchor.getBoundingClientRect().top - before;
+                if (Math.abs(drift) > 1) window.scrollBy(0, drift); // smooth scrolling is not switched on yet
+            }
+            setTimeout(() => root.classList.add('smooth-scroll'), 150);
+        }, { timeout: 1500 });
+        if (document.readyState === 'complete') arm();
+        else window.addEventListener('load', arm, { once: true });
+    })();
 
     /* ---------- Active nav link (IntersectionObserver) -------- */
     (function activeNav() {
@@ -122,7 +166,13 @@
     (function reveal() {
         const items = $$('[data-reveal]');
         if (!items.length) return;
-        if (prefersReduced) { items.forEach(i => i.classList.add('is-visible')); return; }
+        if (prefersReduced || !('IntersectionObserver' in window)) return;
+        // Content is visible by default. Only once this script is running do we
+        // hide what is still below the fold (html.reveal-on, see css/site.css),
+        // so a blocked or failed script can never leave the page blank.
+        const vh = window.innerHeight;
+        items.forEach(i => { if (i.getBoundingClientRect().top < vh) i.classList.add('is-visible'); });
+        document.documentElement.classList.add('reveal-on');
         const io = new IntersectionObserver((entries) => {
             entries.forEach(e => {
                 if (!e.isIntersecting) return;
@@ -172,6 +222,7 @@
             const f = $('#' + id); if (!f) return true;
             const valid = rules[id].ok(f.value);
             group(id)?.classList.toggle('invalid', !valid);
+            if (valid) f.removeAttribute('aria-invalid'); else f.setAttribute('aria-invalid', 'true');
             const e = fieldErr(id); if (e) e.textContent = valid ? '' : rules[id].msg;
             return valid;
         }
@@ -202,7 +253,7 @@
                     msg.className = 'message success';
                     txt.textContent = 'Message sent';
                     form.reset();
-                    Object.keys(rules).forEach(id => group(id)?.classList.remove('invalid'));
+                    Object.keys(rules).forEach(id => { group(id)?.classList.remove('invalid'); $('#' + id)?.removeAttribute('aria-invalid'); });
                     setTimeout(() => { msg.textContent = ''; msg.className = 'message'; reset(); }, 5000);
                 })
                 .catch(() => {
@@ -213,28 +264,53 @@
         });
     })();
 
-    /* ---------- Visitor counter (cached + bg fetch, timeout) -- */
-    (function visitors() {
-        const el = $('#visitorCount');
+    /* ---------- Page-view counter (every page) ----------------- */
+    // Counts real page views across the whole site: each load of any page adds
+    // one on the server. The last known number shows at once from this browser's
+    // cache, then rolls up to the fresh total when the server answers. If the
+    // service cannot be reached and nothing is cached, the chip hides itself.
+    (function views() {
+        let box = $('#visitorCounter');
+        if (!box) { // case studies and notes carry no chip in their markup
+            box = document.createElement('div');
+            box.className = 'visitor-counter';
+            box.id = 'visitorCounter';
+            box.hidden = true;
+            box.setAttribute('aria-label', 'Page views across this site');
+            box.innerHTML = '<span class="visitor-dot"></span><span id="visitorCount">···</span><span class="visitor-label">views</span>';
+            document.body.appendChild(box);
+        }
+        const el = $('#visitorCount', box);
         if (!el) return;
-        const box = $('#visitorCounter');
-        const hide = () => { if (box) box.hidden = true; };
-        const cached = parseInt(localStorage.getItem('vc_last'), 10);
-        if (cached) el.textContent = cached.toLocaleString();
+        const show = (n) => { el.textContent = Math.round(n).toLocaleString('en-US'); };
+        const cached = parseInt(store.get('vc_last'), 10) || 0;
+        // The chip stays hidden until there is a real number to put in it.
+        if (cached) { show(cached); box.hidden = false; }
+        const roll = (from, to) => {
+            if (prefersReduced || from === to) { show(to); return; }
+            const dur = from ? 700 : 1300, t0 = performance.now();
+            const tick = (now) => {
+                const p = Math.min(1, (now - t0) / dur);
+                show(from + (to - from) * (1 - Math.pow(1 - p, 3)));
+                if (p < 1) requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+        };
         const ctrl = new AbortController();
-        const t = setTimeout(() => ctrl.abort(), 6000);
-        fetch(`${SCRIPT_URL}?action=count`, { signal: ctrl.signal })
+        const t = setTimeout(() => ctrl.abort(), 8000);
+        fetch(`${SCRIPT_URL}?action=count`, { signal: ctrl.signal, cache: 'no-store' })
             .then(r => r.ok ? r.json() : Promise.reject())
             .then(d => {
                 if (d && d.success && typeof d.count === 'number') {
-                    el.textContent = d.count.toLocaleString();
-                    localStorage.setItem('vc_last', d.count);
-                } else if (!cached) { hide(); }
+                    box.hidden = false;
+                    roll(cached && cached <= d.count ? cached : 0, d.count);
+                    box.classList.add('is-fresh');
+                    store.set('vc_last', String(d.count));
+                }
             })
-            .catch(() => { if (!cached) hide(); })
+            .catch(() => { /* no number, no chip; a cached number stays on show */ })
             .finally(() => clearTimeout(t));
     })();
-
     /* ---------- Certificate carousel + lightbox -------------- */
     (function certi() {
         const carousel = $('#certiCarousel');
@@ -273,41 +349,49 @@
 
     /* ---------- Command palette (⌘K console) ----------------- */
     const palette = (function cmdk() {
-        const scrollTo = (sel) => { close(); $(sel)?.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth' }); };
+        const page = (path) => ROOT + path;
+        // On the home page a section is a scroll; anywhere else it is a link home.
+        const section = (id) => {
+            close();
+            if (IS_HOME) $('#' + id)?.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth' });
+            else location.href = ROOT + '#' + id;
+        };
         const go = (url, blank = true) => { close(); blank ? window.open(url, '_blank', 'noopener') : (location.href = url); };
         const copy = (t) => { navigator.clipboard?.writeText(t); close(); };
         const commands = [
-            { g: 'Navigate', t: 'Home', run: () => scrollTo('#home') },
-            { g: 'Navigate', t: 'Products', run: () => scrollTo('#products') },
-            { g: 'Navigate', t: 'Selected work', run: () => scrollTo('#work') },
-            { g: 'Navigate', t: 'About', run: () => scrollTo('#about') },
-            { g: 'Navigate', t: 'Writing', run: () => scrollTo('#writing') },
-            { g: 'Navigate', t: 'Contact', run: () => scrollTo('#contact') },
+            { g: 'Navigate', t: 'Home', run: () => section('home') },
+            { g: 'Navigate', t: 'Products', run: () => section('products') },
+            { g: 'Navigate', t: 'Selected work', s: 'ArthaVedh · client sites', run: () => section('work') },
+            { g: 'Navigate', t: 'About', run: () => section('about') },
+            { g: 'Navigate', t: 'Writing and videos', s: 'TechTalks with Yash', run: () => section('writing') },
+            { g: 'Navigate', t: 'Contact', run: () => section('contact') },
+            { g: 'Products', t: 'Open OptiResume', s: 'live · optiresume.in', run: () => go('https://optiresume.in') },
             { g: 'Products', t: 'Open MyJSON', s: 'live', run: () => go('https://myjson.yashadake.com') },
             { g: 'Products', t: 'Open AirDraw', s: 'live', run: () => go('https://airdraw.yashadake.com') },
-            { g: 'Products', t: 'Open OptiResume', s: 'live · optiresume.in', run: () => go('https://optiresume.in') },
-            { g: 'Case studies', t: 'OptiResume case study', s: 'placement platform', run: () => go('work/optiresume.html', false) },
-            { g: 'Case studies', t: 'MyJSON case study', s: 'browser-only devtools', run: () => go('work/myjson.html', false) },
-            { g: 'Case studies', t: 'AirDraw case study', s: 'in-browser computer vision', run: () => go('work/airdraw.html', false) },
-            { g: 'Notes', t: 'Floating dependencies', s: 'an unscheduled deploy by a stranger', run: () => go('notes/floating-dependencies.html', false) },
-            { g: 'Notes', t: 'Never gate prod on -latest', s: 'aliases are someone else\'s roadmap', run: () => go('notes/latest-aliases.html', false) },
-            { g: 'Notes', t: 'Falsifiable privacy', s: 'privacy as a testable property', run: () => go('notes/falsifiable-privacy.html', false) },
-            { g: 'Actions', t: 'Toggle theme', run: () => { close(); $('#themeToggle')?.click(); } },
+            { g: 'Case studies', t: 'OptiResume case study', s: 'placement platform', run: () => go(page('work/optiresume.html'), false) },
+            { g: 'Case studies', t: 'MyJSON case study', s: 'browser-only devtools', run: () => go(page('work/myjson.html'), false) },
+            { g: 'Case studies', t: 'AirDraw case study', s: 'in-browser computer vision', run: () => go(page('work/airdraw.html'), false) },
+            { g: 'TechTalks with Yash', t: 'Docker in 6 parts', s: 'short videos', run: () => section('videos') },
+            { g: 'TechTalks with Yash', t: 'Newsletter on LinkedIn', s: '1,300+ subscribers', run: () => go('https://www.linkedin.com/newsletters/techtalks-with-yash-7329856064940675072/') },
+            { g: 'TechTalks with Yash', t: 'Videos on Instagram', s: '@techtalks_with_yash', run: () => go('https://www.instagram.com/techtalks_with_yash/') },
+            { g: 'Notes', t: 'Floating dependencies', s: 'an unscheduled deploy by a stranger', run: () => go(page('notes/floating-dependencies.html'), false) },
+            { g: 'Notes', t: 'Never gate prod on -latest', s: 'aliases are someone else\'s roadmap', run: () => go(page('notes/latest-aliases.html'), false) },
+            { g: 'Notes', t: 'Falsifiable privacy', s: 'privacy as a testable property', run: () => go(page('notes/falsifiable-privacy.html'), false) },
+            { g: 'Actions', t: 'Toggle theme', s: 'dark / light', run: () => { close(); $('#themeToggle')?.click(); } },
             { g: 'Actions', t: 'Copy email', s: 'hello@yashadake.com', run: () => copy('hello@yashadake.com') },
-            { g: 'Actions', t: 'Download resume', run: () => go('photos/Yash-Adake_Resume.pdf', false) },
+            { g: 'Actions', t: 'Download resume', s: 'PDF', run: () => go(page('photos/Yash-Adake_Resume.pdf'), false) },
             { g: 'Links', t: 'LinkedIn', run: () => go('https://www.linkedin.com/in/yash-adake/') },
             { g: 'Links', t: 'GitHub', run: () => go('https://github.com/YashAdake') },
             { g: 'Links', t: 'Twitter / X', run: () => go('https://twitter.com/yash_adake') },
             { g: 'Links', t: 'WhatsApp', run: () => go('https://wa.me/917715982570') }
         ];
-
         const root = document.createElement('div');
         root.className = 'cmdk';
         root.innerHTML =
             '<div class="cmdk-backdrop" data-close></div>' +
-            '<div class="cmdk-panel" role="dialog" aria-modal="true" aria-label="Command menu">' +
-            '<input class="cmdk-input" type="text" placeholder="Type a command or search…" aria-label="Command search" autocomplete="off" spellcheck="false">' +
-            '<div class="cmdk-list" role="listbox"></div>' +
+            '<div class="cmdk-panel" role="dialog" aria-modal="true" aria-label="Search this site">' +
+            '<input class="cmdk-input" type="text" role="combobox" aria-expanded="true" aria-controls="cmdkList" aria-autocomplete="list" placeholder="Search pages, products, links…" aria-label="Search this site" autocomplete="off" spellcheck="false" enterkeyhint="go">' +
+            '<div class="cmdk-list" id="cmdkList" role="listbox" aria-label="Results"></div>' +
             '<div class="cmdk-footer">↑↓ navigate · ↵ select · esc close</div>' +
             '</div>';
         document.body.appendChild(root);
@@ -322,15 +406,25 @@
             let html = '', lastG = '';
             filtered.forEach((c, i) => {
                 if (c.g !== lastG) { html += `<div class="cmdk-group-label">${c.g}</div>`; lastG = c.g; }
-                html += `<div class="cmdk-item${i === 0 ? ' selected' : ''}" role="option" data-i="${i}">` +
+                html += `<div class="cmdk-item${i === 0 ? ' selected' : ''}" role="option" id="cmdk-o-${i}" aria-selected="${i === 0}" data-i="${i}">` +
                     `<span>${c.t}</span>${c.s ? `<span class="cmdk-item-sub">${c.s}</span>` : ''}</div>`;
             });
-            list.innerHTML = html || '<div class="cmdk-group-label">No results</div>';
+            list.innerHTML = html || '<div class="cmdk-group-label" role="status">Nothing matches that. Try "resume" or "docker".</div>';
+            mark();
+        }
+        // Keep the visual selection and what a screen reader announces in step.
+        function mark() {
+            $$('.cmdk-item', list).forEach((el, i) => {
+                el.classList.toggle('selected', i === sel);
+                el.setAttribute('aria-selected', String(i === sel));
+            });
+            if (filtered.length) input.setAttribute('aria-activedescendant', 'cmdk-o-' + sel);
+            else input.removeAttribute('aria-activedescendant');
         }
         function move(d) {
             if (!filtered.length) return;
             sel = (sel + d + filtered.length) % filtered.length;
-            $$('.cmdk-item', list).forEach((el, i) => el.classList.toggle('selected', i === sel));
+            mark();
             $$('.cmdk-item', list)[sel]?.scrollIntoView({ block: 'nearest' });
         }
         function open() {
@@ -350,7 +444,7 @@
         });
         list.addEventListener('mousemove', (e) => {
             const item = e.target.closest('.cmdk-item');
-            if (item) { sel = +item.dataset.i; $$('.cmdk-item', list).forEach((el, i) => el.classList.toggle('selected', i === sel)); }
+            if (item && sel !== +item.dataset.i) { sel = +item.dataset.i; mark(); }
         });
         input.addEventListener('input', render);
         root.addEventListener('click', (e) => { if (e.target.dataset.close !== undefined) close(); });
@@ -362,44 +456,56 @@
             else if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
             else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
             else if (e.key === 'Enter') { e.preventDefault(); filtered[sel]?.run(); }
+            else if (e.key === 'Tab') { e.preventDefault(); input.focus(); } // keep focus inside the dialog
         });
         $('#navConsole')?.addEventListener('click', open);
-        $('#cmdkFab')?.addEventListener('click', open);
+        $('#navSearch')?.addEventListener('click', open);
+        // Show the shortcut the visitor's own keyboard has.
+        const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
+        $$('.nav-console kbd').forEach(k => { k.textContent = isMac ? '⌘K' : 'Ctrl K'; });
         return { open, close };
     })();
 
     /* ---------- Live reachability check (product cards) ------- */
-    // The "Live" chips carry data-live-url. After the page is idle we ping
-    // each product with a no-cors fetch: an opaque response proves the host
-    // is reachable from THIS visitor's browser right now (not full health;
-    // that distinction is in the tooltip). On failure we change nothing:
-    // the visitor may be offline or behind a blocker, so no false negatives.
+    // The "Live" chips carry data-live-url. When the products come near the
+    // viewport we send each product one HEAD request for its favicon: a few
+    // hundred bytes, no page render on the product's host. Any answer proves
+    // the host is reachable from THIS visitor's browser right now (not full
+    // health; the tooltip says so). On failure we change nothing: the visitor
+    // may be offline or behind a blocker, so there are no false negatives.
     (function liveCheck() {
         const chips = $$('[data-live-url]');
-        if (!chips.length || !('fetch' in window)) return;
+        const host = $('#products');
+        if (!chips.length || !host || !('fetch' in window) || !('IntersectionObserver' in window)) return;
         const ping = (chip) => {
+            let url;
+            try { url = new URL('/favicon.ico', chip.dataset.liveUrl).href; } catch (e) { return; }
             const ctrl = new AbortController();
             const t = setTimeout(() => ctrl.abort(), 6000);
-            fetch(chip.dataset.liveUrl, { mode: 'no-cors', cache: 'no-store', signal: ctrl.signal })
+            fetch(url, { method: 'HEAD', mode: 'no-cors', cache: 'no-store', signal: ctrl.signal })
                 .then(() => {
                     chip.classList.add('status-verified');
                     const label = chip.querySelector('.status-text');
                     if (label) label.textContent = 'Live · now';
-                    chip.title = 'Reachability confirmed from your browser just now';
+                    chip.title = 'Reachable from your browser just now';
                 })
                 .catch(() => { /* keep the static label */ })
                 .finally(() => clearTimeout(t));
         };
-        const start = () => chips.forEach(ping);
-        if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 4000 });
-        else setTimeout(start, 2500);
+        const io = new IntersectionObserver((es) => {
+            if (!es.some(e => e.isIntersecting)) return;
+            io.disconnect();
+            chips.forEach(ping);
+        }, { rootMargin: '400px 0px' });
+        io.observe(host);
     })();
-
     /* ---------- Custom cursor (desktop, fine pointer) -------- */
     (function cursor() {
         if (prefersReduced || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-        const el = $('#cursor'), dot = $('.cursor-dot', el), label = $('#cursorLabel');
+        const el = $('#cursor');
         if (!el) return;
+        const dot = $('.cursor-dot', el), label = $('#cursorLabel');
+        if (!dot || !label) return;
         document.body.classList.add('cursor-on');
         // Resolve a contextual label for the hovered target. Socials/icon links
         // use their own aria-label, so every icon shows its name (not just email).
@@ -457,7 +563,7 @@
             /* 5 */[0.90, 0.20, 'optiresume.in', 0, -12, 'center'],
             /* 6 */[0.94, 0.50, 'fastapi', 12, 4, 'left'],
             /* 7 */[0.80, 0.70, 'ai gateway', 0, 18, 'center'],
-            /* 8 */[0.94, 0.88, 'gemma · groq', 0, 16, 'center'],
+            /* 8 */[0.94, 0.88, 'groq · llm', 0, 16, 'center'],
             /* 9 */[0.62, 0.90, 'neon postgres', 0, 16, 'center'],
             /*10 */[0.36, 0.55, 'one-euro · canvas', -10, 4, 'right']
         ];
@@ -542,19 +648,26 @@
     })();
 
     /* ---------- Metric count-up ------------------------------- */
+    // Rolls each hero figure up to its value once, when it scrolls into view.
+    // Handles a prefix or suffix ("2+", "1,300+") and keeps the final text
+    // exactly as written in the HTML.
     (function countUp() {
-        if (prefersReduced) return;
+        if (prefersReduced || !('IntersectionObserver' in window)) return;
         const io = new IntersectionObserver((entries, obs) => {
             entries.forEach(e => {
                 if (!e.isIntersecting) return;
                 const el = e.target, raw = el.textContent.trim();
                 obs.unobserve(el);
-                if (!/^\d+$/.test(raw)) return;
-                const target = +raw, dur = 1000, t0 = performance.now();
+                const m = raw.match(/^(\D*)(\d[\d,]*)(\D*)$/);
+                if (!m) return;
+                const target = +m[2].replace(/,/g, '');
+                if (!(target > 1)) return;
+                const dur = Math.min(1400, 500 + target * 2), t0 = performance.now();
                 const tick = (now) => {
                     const p = Math.min(1, (now - t0) / dur);
-                    el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 3))));
-                    if (p < 1) requestAnimationFrame(tick); else el.textContent = String(target);
+                    const v = Math.round(target * (1 - Math.pow(1 - p, 3)));
+                    el.textContent = p < 1 ? m[1] + v.toLocaleString('en-US') + m[3] : raw;
+                    if (p < 1) requestAnimationFrame(tick);
                 };
                 requestAnimationFrame(tick);
             });
@@ -562,6 +675,15 @@
         $$('.metric-value').forEach(el => io.observe(el));
     })();
 
+    /* ---------- Keep the to-top button off the contact form ---- */
+    // On a phone the floating button would sit on top of "Send message".
+    (function clearOfForm() {
+        const form = $('#contactForm'), toTop = $('#scrollToTop');
+        if (!form || !toTop || !('IntersectionObserver' in window)) return;
+        new IntersectionObserver((es) => {
+            toTop.classList.toggle('near-form', es[0].isIntersecting);
+        }, { threshold: 0 }).observe(form);
+    })();
     /* ---------- Magnetic buttons (desktop, fine pointer) ------ */
     (function magnetic() {
         if (prefersReduced || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;

@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="format-detection" content="telephone=no">
 
-    <meta name="description" content="How OptiResume grew from an honest 28-rule ATS scorer into a placement platform: hybrid AI, one AI gateway, parse-and-discard files, and four incidents.">
+    <meta name="description" content="OptiResume case study: a 28-rule ATS score with no AI in it, one AI gateway, files read and discarded, 95 production releases and seven incidents.">
     <meta name="author" content="Yash Adake">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 
@@ -17,7 +17,7 @@
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="Yash Adake · Software Engineer">
     <meta property="og:title" content="OptiResume case study">
-    <meta property="og:description" content="From a 28-rule ATS scorer to a campus-placement platform: the hybrid-AI decision, a single cost-aware AI gateway, parse-and-discard handling, and what production actually broke.">
+    <meta property="og:description" content="From a 28-rule ATS scorer to a campus-placement platform: rules that score, one cost-aware AI gateway, files read and discarded, 95 production releases, and what production actually broke.">
     <meta property="og:url" content="https://yashadake.com/work/optiresume.html">
     <meta property="og:image" content="https://yashadake.com/photos/og/og-optiresume.png?v=2">
     <meta property="og:image:width" content="1200">
@@ -26,7 +26,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@yash_adake">
     <meta name="twitter:title" content="OptiResume case study">
-    <meta name="twitter:description" content="From a 28-rule ATS scorer to a campus-placement platform: the decisions, the guardrails, and the production incidents.">
+    <meta name="twitter:description" content="From a 28-rule ATS scorer to a campus-placement platform: the decisions, the guardrails and seven production incidents.">
     <meta name="twitter:image" content="https://yashadake.com/photos/og/og-optiresume.png?v=2">
 
     <meta name="theme-color" content="#0B0E14">
@@ -36,7 +36,7 @@
         "@context": "https://schema.org",
         "@type": "TechArticle",
         "headline": "OptiResume case study",
-        "description": "How OptiResume grew from an honest 28-rule ATS scorer into a campus-placement platform: the hybrid-AI decision, the single AI gateway, parse-and-discard file handling, and four production incidents.",
+        "description": "How OptiResume grew from a 28-rule ATS scorer with no AI in the score into a campus-placement platform: the hybrid-AI decision, one AI gateway, files read and discarded, 95 production releases and seven production incidents.",
         "url": "https://yashadake.com/work/optiresume.html",
         "author": { "@type": "Person", "name": "Yash Adake", "url": "https://yashadake.com" },
         "publisher": { "@type": "Person", "name": "Yash Adake" },
@@ -57,12 +57,17 @@
     }
     </script>
 
+    <!-- Before the stylesheet, so it never waits for it: applies a saved light theme
+         the moment <body> exists (no dark flash). -->
+    <script>
+        (function (d) { var light = false; try { light = localStorage.getItem('theme') === 'light'; } catch (e) { } if (!light) return; d.querySelector('meta[name="theme-color"]').content = '#F6F7F9'; new MutationObserver(function (m, o) { if (d.body) { d.body.classList.add('light-mode'); o.disconnect(); } }).observe(d.documentElement, { childList: true }); })(document);
+    </script>
+
     <link rel="preload" as="font" type="font/woff2" href="../fonts/instrumentserif-latin.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="../fonts/instrumentserif-italic-latin.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="../fonts/inter-latin.woff2" crossorigin>
-    <link rel="preload" as="font" type="font/woff2" href="../fonts/jetbrainsmono-latin.woff2" crossorigin>
 
-    <link rel="stylesheet" href="../css/site.css?v=3.5.0">
+    <link rel="stylesheet" href="../css/site.css?v=4.0.0">
 
     <link rel="icon" type="image/x-icon" href="../photos/YA-Favicon.ico">
     <link rel="apple-touch-icon" href="../photos/nav-brand.png">
@@ -93,20 +98,28 @@
 
     <header class="site-nav" id="siteNav">
         <nav class="container nav-inner" aria-label="Primary">
-            <a class="brand" href="../index.html" aria-label="Yash Adake, home">
-                <img class="brand-mark" src="../photos/nav-brand2.webp" alt="Yash Adake" width="40" height="40">
+            <a class="brand" href="../" aria-label="Yash Adake, home">
+                <img class="brand-mark" src="../photos/nav-brand-96.webp" alt="Yash Adake" width="40" height="40">
             </a>
 
             <div class="nav-links">
-                <a class="nav-link" href="../index.html">Home</a>
-                <a class="nav-link active" href="../index.html#products">Products</a>
-                <a class="nav-link" href="../index.html#work">Work</a>
-                <a class="nav-link" href="../index.html#about">About</a>
-                <a class="nav-link" href="../index.html#writing">Writing</a>
-                <a class="nav-link" href="../index.html#contact">Contact</a>
+                <a class="nav-link" href="../">Home</a>
+                <a class="nav-link active" href="../#products">Products</a>
+                <a class="nav-link" href="../#work">Work</a>
+                <a class="nav-link" href="../#about">About</a>
+                <a class="nav-link" href="../#writing">Writing</a>
+                <a class="nav-link" href="../#contact">Contact</a>
             </div>
 
             <div class="nav-actions">
+                <button class="nav-console" id="navConsole" type="button" aria-label="Search this site">
+                    <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                    <span>Search</span>
+                    <kbd>Ctrl K</kbd>
+                </button>
+                <button class="icon-btn nav-search" id="navSearch" type="button" aria-label="Search this site">
+                    <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                </button>
                 <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle dark / light mode">
                     <svg class="icon" id="themeIcon" aria-hidden="true"><use href="#i-sun"/></svg>
                 </button>
@@ -118,32 +131,32 @@
     </header>
 
     <div class="nav-panel" id="navPanel">
-        <a href="../index.html">Home <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a href="../index.html#products">Products <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a href="../index.html#work">Work <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a href="../index.html#about">About <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a href="../index.html#writing">Writing <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a href="../index.html#contact">Contact <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a href="../">Home <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a href="../#products">Products <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a href="../#work">Work <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a href="../#about">About <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a href="../#writing">Writing <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a href="../#contact">Contact <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </div>
 
     <main id="main">
         <!-- HERO -->
         <section class="cs-hero">
             <div class="container">
-                <a class="cs-back" href="../index.html#products"><svg class="icon" aria-hidden="true"><use href="#i-chev-left"/></svg> All products</a>
+                <a class="cs-back" href="../#products"><svg class="icon" aria-hidden="true"><use href="#i-chev-left"/></svg> All products</a>
                 <p class="eyebrow">Case study · SaaS · Applied AI</p>
                 <h1 class="cs-title">Opti<em>Resume</em></h1>
-                <p class="cs-lede">A campus-placement platform on its own domain. It started as an honest ATS scorer that used <strong>no AI at all</strong>, and that constraint is still the most important decision in the product.</p>
+                <p class="cs-lede">A campus-placement platform for students in India, on its own domain. It started as an ATS resume scorer with <strong>no AI in the score</strong>, and that constraint is still the most important decision in the product.</p>
 
                 <div class="cs-actions">
                     <a class="btn" href="https://optiresume.in" target="_blank" rel="noopener noreferrer">Open optiresume.in <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
-                    <a class="btn btn-ghost" href="../index.html#contact">Talk about this work</a>
+                    <a class="btn btn-ghost" href="../#contact">Talk about this work</a>
                 </div>
 
                 <dl class="cs-facts">
                     <div class="cs-fact">
                         <dt>Role</dt>
-                        <dd>Sole engineer: product, backend, frontend, infrastructure, launch</dd>
+                        <dd>Sole engineer: product, backend, frontend, infrastructure, operations</dd>
                     </div>
                     <div class="cs-fact">
                         <dt>Status</dt>
@@ -151,11 +164,11 @@
                     </div>
                     <div class="cs-fact">
                         <dt>Stack</dt>
-                        <dd>FastAPI · Python 3.12 async · Postgres (Neon) · Next.js 14 · TypeScript · Gemma · Groq · Render · Vercel</dd>
+                        <dd>FastAPI · Python 3.12 async · Postgres 18 (Neon) · Next.js 15 · React 19 · TypeScript · Groq · Render · Vercel · Cloud Run</dd>
                     </div>
                     <div class="cs-fact">
                         <dt>Shape</dt>
-                        <dd>Hybrid: deterministic local engine + a single cost-aware LLM gateway</dd>
+                        <dd>A deterministic rules engine plus one AI gateway · 254 API routes · 117 pages · 51 database tables · 84 migrations</dd>
                     </div>
                 </dl>
             </div>
@@ -166,16 +179,16 @@
             <div class="container">
                 <h2 class="cs-h2">The <em>problem</em></h2>
                 <div class="cs-prose">
-                    <p>The resume-checker category is full of tools that quietly do one thing: pipe your CV into a language model and return a confident number. The number moves between runs. The advice invents experience you never had. And the moment you actually need it, the week before a campus drive, you discover the free tier ran out.</p>
-                    <p>Two problems sat underneath that. First, <strong>an AI-generated score is not a score</strong>; it's a plausible sentence with a digit in it. Second, and bigger: a resume score is not what a candidate actually needs. Getting past the ATS is one gate out of four. They still have an online assessment to sit, an aptitude section to survive, an interview to walk into, and, in India where most of this happens through campus drives, a fog of unreliable information about which companies are even hiring.</p>
+                    <p>Most resume checkers do one thing: send the CV to a language model and return a confident number. The number moves between runs. The advice adds experience the candidate never had. The free tier runs out the week before a campus drive.</p>
+                    <p>Two problems sat under that. First, <strong>an AI-generated score is not a score</strong>. It is a plausible sentence with a digit in it. Second, and bigger: the resume screen is one gate of four. There is still an online test, an aptitude section and an interview. In India, where much of this runs through campus drives, there is also a lot of unreliable information about which companies are hiring and on what terms.</p>
                     <p>So OptiResume had to be honest about the score <em>and</em> keep going past it.</p>
                 </div>
 
                 <div class="cs-numbers">
-                    <div class="cs-number"><span class="cs-number-value">28+</span><span class="cs-number-label">Deterministic ATS rules, no AI in the score</span></div>
-                    <div class="cs-number"><span class="cs-number-value">100</span><span class="cs-number-label">Problems in The Code Century track</span></div>
-                    <div class="cs-number"><span class="cs-number-value">15+</span><span class="cs-number-label">Company OA-pattern guides</span></div>
-                    <div class="cs-number"><span class="cs-number-value">3,000+</span><span class="cs-number-label">Automated tests gating every deploy</span></div>
+                    <div class="cs-number"><span class="cs-number-value">28</span><span class="cs-number-label">Deterministic ATS rules, no AI in the score</span></div>
+                    <div class="cs-number"><span class="cs-number-value">7,618</span><span class="cs-number-label">Practice questions in 404 sets</span></div>
+                    <div class="cs-number"><span class="cs-number-value">26</span><span class="cs-number-label">Companies with mock tests, 98 papers</span></div>
+                    <div class="cs-number"><span class="cs-number-value">95</span><span class="cs-number-label">Production releases, 20 Nov to 17 Dec 2026</span></div>
                 </div>
             </div>
         </section>
@@ -185,27 +198,32 @@
             <div class="container">
                 <h2 class="cs-h2">The decision that shaped <em>everything</em> else</h2>
                 <div class="cs-prose">
-                    <p>The founding architecture decision, written down as an ADR before a line of scoring code existed, was that <strong>the LLM never computes the score.</strong> It draws a hard line through the product: anything that must be reproducible, auditable and free is deterministic Python; the model is only invited in for the semantic work.</p>
-                    <p>That single boundary is why the rest of the system is affordable, testable, and defensible when a user asks <em>"why did I get 68?"</em>, a question no wrapper around a chat completion can answer.</p>
+                    <p>The founding decision, the first ADR in the repo, was that <strong>the LLM never computes the score.</strong> Anything that must be reproducible, explainable and free to run is deterministic Python. The model is used only where language has to be written.</p>
+                    <p>That boundary is why the system is cheap to run, and why it can answer <em>"why did I get 68?"</em> line by line.</p>
                 </div>
 
                 <div class="cs-decisions">
                     <div class="cs-decision">
                         <span class="cs-decision-label">Decision 01</span>
                         <h3>Rules score. The model writes.</h3>
-                        <p>Parseability, section detection, keyword coverage, skill matching, formatting hazards and contact hygiene are 28+ explicit rules with explicit weights. They run offline, cost nothing, and produce the same number twice, so the score can be explained line by line and regression-tested like any other pure function.</p>
-                        <p>The LLM handles only what rules cannot do: rewriting a bullet into STAR form using the candidate's own facts, drafting a cover letter, and tailoring a resume to a specific job description.</p>
+                        <p>The score is 28 explicit rules with explicit weights, combined as a weighted mean over a fixed total weight of 154. The engine is regular expressions and counting. It runs offline, costs nothing and returns the same number twice. Because the total weight never moves, an 82 means the same thing for every resume, and deleting weak content can never raise a score.</p>
+                        <p>Since 13 Nov 2026 the score also carries an evidence cap: a resume that shows no results cannot score above 60, however clean its formatting. The model handles only what rules cannot do: rewriting a bullet from the candidate's own facts, drafting a cover letter, tailoring a resume to a job description.</p>
                     </div>
                     <div class="cs-decision">
                         <span class="cs-decision-label">Decision 02</span>
                         <h3>Never invent experience</h3>
-                        <p>Every generative prompt is grounded: the model may only re-say what the candidate already claims. It may sharpen a weak bullet, quantify a vague one, or map it to the recruiter's vocabulary. It may not add a technology, a title, or a result that isn't in the source.</p>
-                        <p>This is the difference between a tool a candidate can walk into an interview behind, and one that gets them caught.</p>
+                        <p>The model may only re-say what the candidate already claims. It can sharpen a weak bullet or map it to the recruiter's vocabulary. A rewrite that adds a technology, a title or a result the candidate never claimed is dropped, not flagged.</p>
+                        <p>A candidate has to defend every line in an interview. The tool should not write lines they cannot defend.</p>
                     </div>
                     <div class="cs-decision">
                         <span class="cs-decision-label">Decision 03</span>
-                        <h3>The whole product works signed out, up to a point</h3>
-                        <p>An anonymous visitor can run the free rule-based check and see a real score, because the rules are local and cost nothing to run. Using the AI features requires an account, because they cost money per call. Taste before signup; account before spend.</p>
+                        <h3>A match has to be explainable too</h3>
+                        <p>Job-description matching reads requirement groups, so "Python or Java" counts as one requirement. A near-match is accepted only from a curated table of equivalents. Embedding similarity is still reported, but since 9 Nov 2026 it no longer decides a match.</p>
+                    </div>
+                    <div class="cs-decision">
+                        <span class="cs-decision-label">Decision 04</span>
+                        <h3>Try it before sign-up, account before spend</h3>
+                        <p>An anonymous visitor can run the rule-based check and see a real score, because the rules are local and cost nothing to run. The AI features need an account, because each call draws on a shared limit.</p>
                     </div>
                 </div>
             </div>
@@ -216,16 +234,16 @@
             <div class="container">
                 <h2 class="cs-h2">One <em>chokepoint</em> for every AI call</h2>
                 <div class="cs-prose">
-                    <p>Every LLM call in the product goes through a single gateway module. Not "most" calls: every one. That was a deliberate architectural constraint, because the moment a second code path can reach the provider directly, all of the following stop being guarantees and start being hopes.</p>
+                    <p>Every LLM call in the product goes through one gateway module. Not most calls: every one. A direct call to a provider from anywhere else is treated as a defect, because once a second code path exists, none of the following can be relied on.</p>
                 </div>
 
                 <ul class="cs-list">
-                    <li><strong>Prompt-hash caching.</strong> Identical work is never paid for twice. The cache key binds to the <em>effective</em> model and sampling parameters, so switching models is a cache miss rather than seven days of stale output from the old one. That subtlety only showed up during an audit.</li>
-                    <li><strong>In-flight deduplication.</strong> If two requests for the same work arrive together, the second waits on the first instead of doubling the bill.</li>
-                    <li><strong>Layered quotas.</strong> A shared daily cap protects the platform; per-user credit quotas protect it from any single user; both are enforced in the same place they're measured.</li>
-                    <li><strong>PII redaction before the wire.</strong> Personal identifiers are stripped on the way out, and untrusted resume text is wrapped in delimiter tags so the model treats it as data rather than instructions.</li>
-                    <li><strong>Per-call cost logging.</strong> Every call records its token counts and micro-USD cost, which is what makes the operator console able to answer "what did today cost?" without an invoice.</li>
-                    <li><strong>Provider flexibility.</strong> A Groq fast-path serves the latency-critical slot while the primary provider handles the rest, swappable because there is exactly one place to swap it.</li>
+                    <li><strong>A seven-day prompt cache.</strong> Identical work is not sent twice, and a cache hit costs the user no credit. The cache key includes the effective model and sampling parameters, so switching models is a cache miss and not a week of the old model's output.</li>
+                    <li><strong>In-flight deduplication.</strong> Two identical requests that arrive together share one provider call.</li>
+                    <li><strong>Layered limits.</strong> Per-user credits, a global daily cap and a burst limit, enforced in the same place they are measured. A failed or empty answer is refunded.</li>
+                    <li><strong>Redaction before the wire.</strong> Emails, phone numbers and links are replaced with placeholders on the way out. Resume text is wrapped as data, so the model does not read it as instructions.</li>
+                    <li><strong>A log line per call.</strong> Every call records its tokens, duration and outcome, so the operator console shows the day's AI use as it happens.</li>
+                    <li><strong>Two providers, one switch.</strong> Since 9 Dec 2026 every AI feature runs on Groq. Google's Gemma and Gemini models stay configured as the other provider, and each provider backs up the other.</li>
                 </ul>
             </div>
         </section>
@@ -235,24 +253,30 @@
             <div class="container">
                 <h2 class="cs-h2">Built to be <em>trusted</em> with a resume</h2>
                 <div class="cs-prose">
-                    <p>People upload the single most sensitive document in their professional life. The design answer was to hold as little of it as possible, for as short a time as possible.</p>
+                    <p>A resume is one of the most sensitive documents a person has. The design answer was to hold as little of it as possible, for as short a time as possible, and then to check my own work.</p>
                 </div>
 
                 <div class="cs-decisions">
                     <div class="cs-decision">
-                        <span class="cs-decision-label">Decision 04</span>
-                        <h3>Parse and discard</h3>
-                        <p>Uploaded files are never stored. The PDF or DOCX is parsed in memory, the extracted text and a content hash are persisted, and the original bytes are dropped. The hash gives deduplication and change detection without keeping the document, so a breach cannot leak a resume that was never written down.</p>
-                    </div>
-                    <div class="cs-decision">
                         <span class="cs-decision-label">Decision 05</span>
-                        <h3>An eight-hour ceiling, not a rolling one</h3>
-                        <p>Sessions have an <strong>absolute</strong> eight-hour lifetime; refreshing extends nothing past that wall. Refresh tokens rotate on every use, and a reused token is treated as theft: the whole family is revoked. The second ADR in the repo exists to explain why the inconvenience is the point.</p>
+                        <h3>Parse and discard</h3>
+                        <p>An uploaded resume file is read in memory and discarded. It is never written to disk or to the database. For a signed-in user the extracted text, a SHA-256 hash and the results are kept, which gives history and change detection without keeping the document.</p>
                     </div>
                     <div class="cs-decision">
                         <span class="cs-decision-label">Decision 06</span>
+                        <h3>An eight-hour ceiling, not a rolling one</h3>
+                        <p>A session ends eight hours after sign-in, whatever happens. Access tokens last 15 minutes and refresh tokens rotate on every use. A used token presented again after a 60-second grace revokes the whole sign-in. The admin console needs two-factor sign-in. The second ADR in the repo explains why.</p>
+                    </div>
+                    <div class="cs-decision">
+                        <span class="cs-decision-label">Decision 07</span>
                         <h3>Verifiable claims, not screenshots</h3>
-                        <p>Scores can be turned into a shareable ATS certificate with a QR-verifiable code, so a claim on a profile resolves back to a real record instead of an image anyone could edit.</p>
+                        <p>Passing a server-marked company mock at 60% or more earns one of 20 Company Ready certificates. Each has a public verify page and a QR code, so a claim on a profile resolves to a real record and not to an image anyone could edit.</p>
+                    </div>
+                    <div class="cs-decision">
+                        <span class="cs-decision-label">Decision 08</span>
+                        <h3>Audit the live product, then close every finding</h3>
+                        <p>I audited production on 2 Dec 2026, and every finding of that audit is closed. Security work from the same month: the Content-Security-Policy went from report-only to enforced on 3 Dec, with a Cross-Origin-Opener-Policy. Sign-up sits behind Cloudflare Turnstile, and production refuses to boot without its key. Error monitoring is set to send no IP address, cookies, request bodies, query strings or local variables. Backend dependency advisories went from 202 to 0, and frontend production advisories from 37 to 2.</p>
+                        <p>A compliance register tracks what India's DPDP Act and IT Act ask for. Emails carry an unsubscribe link that needs no sign-in, and the terms set a minimum age of 18.</p>
                     </div>
                 </div>
             </div>
@@ -263,19 +287,20 @@
             <div class="container">
                 <h2 class="cs-h2">From resume tool to <em>placement platform</em></h2>
                 <div class="cs-prose">
-                    <p>The resume half was the entry point, not the product. What users actually came back for was everything that happens after the resume is good enough, and that half is now the larger one.</p>
+                    <p>The resume half was the entry point. The larger half is now everything after it: practice, company tests, campus drives, real job openings and the offer letter. These are the decisions behind the bigger parts.</p>
                 </div>
 
                 <ul class="cs-list">
-                    <li><strong>The Code Century.</strong> A curated 100-problem coding track with progress tracking and a verifiable Code Centurion certificate at the end: a finishable goal instead of an infinite problem list.</li>
-                    <li><strong>Test series and mock papers.</strong> Timed, sectioned tests with scores persisted per attempt, so improvement is measurable rather than remembered.</li>
-                    <li><strong>Rapid revision.</strong> Compact revision cards for the night before, when nobody is going to read a textbook.</li>
-                    <li><strong>A dedicated MBA track.</strong> Built separately rather than bolted onto the engineering content, because the syllabus, the scoring conventions and the interview format are all different.</li>
-                    <li><strong>A campus-drives directory with a freshness model.</strong> Listings carry confidence tiers; stale ones are downgraded automatically and archived after a 90-day grace period, with an admin re-verification queue. Nothing rots quietly into a lie.</li>
-                    <li><strong>Programmatic OA-pattern pages for 15+ companies</strong>, plus an eligibility checker, an application tracker, LinkedIn-profile auditing and cross-checking against the resume, and a share-to-earn credit ledger.</li>
-                    <li><strong>Tailored resumes that stay honest.</strong> Tailoring a resume to a job description returns a real document, not a text blob. The page shows it beside the original with every changed bullet marked, lets you edit in place with a free re-score, and exports a PDF that scores what the text scores. Skills the candidate never claimed are removed from the draft rather than merely flagged, and the job description is read as requirement groups, so "Python or Java" counts as one requirement.</li>
-                    <li><strong>Scam Check and a written promise.</strong> Paste a recruiter message or offer and get a plain verdict (a fee paid to a UPI ID is a stop), run by local rules rather than a model. A public promise page states what the product will and will not do with a resume.</li>
-                    <li><strong>An operator console.</strong> Activation funnel (signup → verify → analyze → use AI), live LLM spend, audit log, credit requests and a support-query channel, because a solo-run product needs to be observable by the person running it.</li>
+                    <li><strong>Read it at the source, or hide it.</strong> The campus-drives directory holds 47 drives across 36 companies, each citing the company's own page. A weekly job re-reads the 66 official pages those drives cite and queues any that changed for a re-check. Since 13 Dec 2026 anything not read at a source is hidden, not shown with a hedge, and test patterns that come from candidates are labelled as reported.</li>
+                    <li><strong>Answers computed by code.</strong> The practice bank is 7,618 questions in 404 sets across aptitude, reasoning, verbal and technical. The generated sets (pseudocode, data interpretation, reasoning) have their answers computed or checked by running code. Mock tests cover 26 companies in 98 numbered papers, and each mock says whether its pattern is the company's official one or a reported one. Test-pattern pages cover 20 companies in 21 pages, and a separate MBA track has 60 test sets and 1,231 questions.</li>
+                    <li><strong>Public numbers come from the code.</strong> The rule count, problem count and company count printed on the site are constants that tests compare with the engine and the content registries. A claim that drifts from the software fails the checks before release.</li>
+                    <li><strong>Real openings, from the employer's own board.</strong> Since 26 Nov 2026 a scheduled job reads employers' public Greenhouse, Lever and Ashby boards every 6 hours and links straight to the employer's apply page. Portals such as Naukri, LinkedIn and Indeed are never scraped. On 2 Dec 2026 that was 742 boards and 3,838 live openings. The best match against a student's resume is rule-based, with no AI.</li>
+                    <li><strong>Sensitive text is checked, then dropped.</strong> The offer check (live since 27 Nov 2026) reads a PDF or Word offer letter in memory, or a photo by OCR in the student's own browser. It shows monthly in-hand pay, the CTC breakdown and key terms from sourced PF, tax and professional-tax rules, and saves nothing. The scam check runs local rules against 38 known employers, uses no model and discards the text.</li>
+                    <li><strong>Code that runs without my servers.</strong> There are 252 coding problems, 100 of them in The Code Century, a track with an end. The code judge on Google Cloud Run in Mumbai supports 10 languages. Five of them always run in the student's browser, so practice does not stop when the judge does.</li>
+                    <li><strong>Open study content, one search.</strong> 298 study chapters in 25 subjects are free to read without an account. There are 46 revision sheets, and one search (Ctrl K) covers the whole site.</li>
+                    <li><strong>No chat, on purpose.</strong> The study squad is a shared study session of up to 10 people with a group goal and a progress feed. It has no chat and no scores.</li>
+                    <li><strong>AI for one step only.</strong> The Project Guide (live since 10 Dec 2026) takes a college project through 8 stages, from finding a problem to the viva, with an overdone-topic check and a planner. One step uses AI: turning the student's own notes into ideas. It costs 1 credit and stores nothing.</li>
+                    <li><strong>An operator console.</strong> A Today page shows what is waiting in each queue and the day's AI use, next to an audit log and a support channel. A product run by one person has to be observable by that person.</li>
                 </ul>
             </div>
         </section>
@@ -285,53 +310,79 @@
             <div class="container">
                 <h2 class="cs-h2">What production actually <em>broke</em></h2>
                 <div class="cs-prose">
-                    <p>The interesting part of shipping is rarely the launch. Four incidents from this product's first weeks live are worth writing down, because each one changed a rule I now apply everywhere.</p>
+                    <p>The interesting part of shipping is rarely the launch. Seven incidents are worth writing down: four from the first weeks live and three from the release run of November and December 2026. Each one changed a rule I now apply everywhere.</p>
                 </div>
 
                 <div class="cs-decisions">
                     <div class="cs-decision">
                         <span class="cs-decision-label">Incident · dependencies</span>
                         <h3>A floating dependency took every AI call down</h3>
-                        <p>The provider SDK was unpinned. A minor release changed behaviour and every Gemini call in production started failing, with no deploy of mine anywhere near it. Fixed by pinning the exact version and, later, by committing a full constraints lock for the backend image.</p>
+                        <p>The provider SDK was unpinned. A minor release changed behaviour and every Gemini call in production started failing, with no deploy of mine anywhere near it. Fixed by pinning the exact version and, later, by a full constraints lock for the backend image.</p>
                         <p><strong>Rule learned:</strong> a floating dependency is an unscheduled deploy performed by a stranger.</p>
                     </div>
                     <div class="cs-decision">
                         <span class="cs-decision-label">Incident · model aliases</span>
-                        <h3>Never gate a model on a <code>-latest</code> alias</h3>
-                        <p>The provider repointed a <code>-latest</code> alias to a different model. That model rejected a parameter the previous one accepted, and the calls started returning 400s. The alias had looked like a convenience; it was actually an uncontrolled dependency on someone else's roadmap.</p>
-                        <p>The same batch caught a second edge: the fast provider's token-per-minute window needed <code>max_tokens</code> clamped to it, or bursts were rejected rather than throttled.</p>
+                        <h3>Never depend on a <code>-latest</code> alias</h3>
+                        <p>The provider repointed a <code>-latest</code> alias to a different model. That model rejected a parameter the previous one accepted, and calls started returning 400s.</p>
+                        <p><strong>Rule learned:</strong> name the exact model. An alias is a dependency on someone else's roadmap.</p>
                     </div>
                     <div class="cs-decision">
                         <span class="cs-decision-label">Incident · configuration</span>
                         <h3>The API base URL must carry its version prefix</h3>
-                        <p>A frontend environment variable set without the <code>/api/v1</code> suffix produces a build that looks completely healthy and can't reach a single endpoint. It now has a documented invariant and a deploy checklist entry, because the failure mode gives you no useful signal at all: just 404s from a server that is running perfectly.</p>
+                        <p>A frontend environment variable set without the <code>/api/v1</code> suffix produces a build that looks healthy and cannot reach a single endpoint. The only signal is 404s from a server that is running perfectly.</p>
+                        <p><strong>Rule learned:</strong> write the invariant down and put it on the deploy checklist.</p>
                     </div>
                     <div class="cs-decision">
                         <span class="cs-decision-label">Incident · accounting</span>
                         <h3>Credits that would have silently reset</h3>
-                        <p>A user's lifetime AI credit usage was computed by counting rows in the call log, and a boot-time sweep deleted those rows after 90 days. The first cohort of users was due to be quietly re-credited on 13 October. A full audit caught it 25 days out, and the fix needed no migration.</p>
-                        <p>Rule learned: a durable fact inferred from a table with its own retention policy will eventually be wrong. The same audit found two sibling bugs of the same shape, and a mobile admin menu that sat off-screen, which no amount of reading class names had revealed. Only rendering the page at 320px did.</p>
+                        <p>Lifetime AI credit use was computed by counting rows in the call log, and a boot-time sweep deleted those rows after 90 days. The first users were due to be quietly re-credited on 13 October. An audit caught it 25 days early, and the fix needed no migration.</p>
+                        <p><strong>Rule learned:</strong> a durable fact inferred from a table with its own retention policy will eventually be wrong.</p>
+                    </div>
+                    <div class="cs-decision">
+                        <span class="cs-decision-label">Incident · performance</span>
+                        <h3>A 42-second check froze the whole API</h3>
+                        <p>On 24 Nov 2026 a new employer-coverage check in the operator console did about 1.8 million string clean-ups per request at production size (4,244 job boards). The API host's free tier runs one process, so every other request waited behind it. The fix shipped the same day, and the check now takes about 0.23 seconds.</p>
+                        <p><strong>Rule learned:</strong> time every new list or report route on production-sized data before release.</p>
+                    </div>
+                    <div class="cs-decision">
+                        <span class="cs-decision-label">Incident · providers</span>
+                        <h3>The AI provider refused the server's region</h3>
+                        <p>On the evening of 8 Dec 2026 AI requests began to fail. Groq was rate-limiting, and the fallback, Google, answered that the API host's Singapore location was not supported. Because every call goes through one gateway, the fix sat in one place and was live the next morning: each provider now backs up the other, with a second Groq model as the last resort.</p>
+                        <p><strong>Rule learned:</strong> a provider can stop serving you with no change on your side. Keep the switch in one place and test the fallback before you need it.</p>
+                    </div>
+                    <div class="cs-decision">
+                        <span class="cs-decision-label">Incident · hosting</span>
+                        <h3>The free plan paused the whole site</h3>
+                        <p>Early on 11 Dec 2026 the frontend host answered 402 on every page. The free plan's usage limits had been passed, while the API ran on. Many production builds a day, share images drawn by a function on request and my own live checks fetching hundreds of pages had all spent from the same budget. The host lifted the pause that afternoon, and the fix went out in one batched push: 768 share images drawn at build time, and 75 pages refreshing hourly, no longer every five minutes.</p>
+                        <p><strong>Rule learned:</strong> a free plan is a budget. Batch releases, and run live checks only on the pages a release changed.</p>
                     </div>
                 </div>
 
                 <div class="cs-prose" style="margin-top: var(--space-6)">
-                    <p>The product also moved to its own domain mid-life. That meant a full cutover (DNS, mail in both directions, sign-in credentials, CAPTCHA origins, sitemap and search-console re-verification) with permanent redirects left behind on every old URL so nothing that was ever shared goes dead. Deployment runs a <code>dev → pre-prod → prod</code> branch pipeline across both the API host and the frontend host, so nothing reaches production without having been run somewhere else first.</p>
+                    <p>What keeps a product safe to change with one engineer is release discipline. Every release has a tag, a record of the checks it passed and a one-line revert. Type-check, lint and the full production build run before every push. Migrations only add, and backups are proven by restoring them into a throwaway database. Deployment runs a <code>dev</code> to <code>pre-prod</code> to <code>prod</code> branch pipeline.</p>
+                    <p>All of it runs on free tiers: Vercel for the frontend, Render in Singapore for the API, Neon Postgres, Cloud Run in Mumbai for the judge, Cloudflare for DNS and Turnstile, and GitHub Actions for scheduled jobs. That is a constraint to engineer around, and two of the incidents above came from it.</p>
                 </div>
             </div>
         </section>
 
-        <!-- NEXT -->
+        <!-- STILL OPEN -->
         <section class="cs-section" id="next">
             <div class="container">
-                <h2 class="cs-h2">What's <em>next</em></h2>
+                <h2 class="cs-h2">What is still <em>open</em></h2>
                 <div class="cs-prose">
-                    <p>The work in flight is a deeper preparation half: company-pattern mock papers for TCS, Infosys, Wipro and Cognizant that generate a new paper per attempt and state plainly what they cannot simulate, freshly generated aptitude practice whose answers are computed by code, a trust pass over the campus-drives directory (only drives confirmed on the company's own page are labelled official), and a structured Study Notes library, starting with a 34-chapter AI Engineering course in which every chapter was independently reviewed and every Python block checked against pinned versions.</p>
-                    <p>All of it is deliberately zero-AI: the founding decision still holds, and none of those features need a language model to work.</p>
+                    <p>These are the things that are not done yet.</p>
                 </div>
+
+                <ul class="cs-list">
+                    <li><strong>Built, not live.</strong> A Real test mode and the next content-accuracy pass are built on a branch. They are not in production, and nothing from them is counted on this page.</li>
+                    <li><strong>One AI provider in practice.</strong> Until Google accepts requests from the API host's region again, every AI feature depends on Groq and its free limits.</li>
+                    <li><strong>The code judge is on a trial.</strong> The Cloud Run judge runs on a trial that ends on 5 Feb 2027. The five browser languages do not depend on it.</li>
+                    <li><strong>A download-my-data button.</strong> A one-click export of everything held about an account is on the compliance register and not built yet.</li>
+                </ul>
 
                 <div class="cs-note">
                     <span class="cs-note-label">Honest note</span>
-                    <p>Everything described above "What's next" is live in production today. The expansion in this section is built and tested but not yet shipped, and it is not counted anywhere on this site until it is. The same rule applies to the resource catalogue behind the roadmaps: where nothing good and free exists for a step yet, that step ships with an honest blank rather than a padded link.</p>
+                    <p>Everything above this section is live in production as of 23 Dec 2026, and every count was read from the production branch on that date. Numbers that move carry their own date.</p>
                 </div>
             </div>
         </section>
@@ -363,12 +414,12 @@
                     <p class="footer-tagline">Backend &amp; Platform Engineer · Remote-friendly worldwide · GMT+5:30</p>
                 </div>
                 <div class="footer-links">
-                    <a href="../index.html">Home</a>
-                    <a href="../index.html#products">Products</a>
-                    <a href="../index.html#work">Work</a>
-                    <a href="../index.html#about">About</a>
-                    <a href="../index.html#writing">Writing</a>
-                    <a href="../index.html#contact">Contact</a>
+                    <a href="../">Home</a>
+                    <a href="../#products">Products</a>
+                    <a href="../#work">Work</a>
+                    <a href="../#about">About</a>
+                    <a href="../#writing">Writing</a>
+                    <a href="../#contact">Contact</a>
                 </div>
                 <div class="footer-socials">
                     <a href="https://www.linkedin.com/in/yash-adake/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg class="icon icon-brand" aria-hidden="true"><use href="#i-linkedin"/></svg></a>
@@ -391,8 +442,8 @@
         <div class="cursor-label" id="cursorLabel"></div>
     </div>
 
-    <script src="../js/app.js?v=3.4.0" defer></script>
-    <script src="../js/analytics.js?v=2.0.1" defer></script>
+    <script src="../js/app.js?v=4.0.0" defer></script>
+    <script src="../js/analytics.js?v=2.1.0" defer></script>
 </body>
 
 </html>
