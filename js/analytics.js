@@ -28,12 +28,19 @@ const CONSENT_KEY = 'analytics_consent'; // 'granted' | 'denied'
   const clarityReady = ANALYTICS.CLARITY_ID && !ANALYTICS.CLARITY_ID.includes('XXXX');
   if (!ga4Ready && !clarityReady) return; // nothing configured yet
 
-  const consent = localStorage.getItem(CONSENT_KEY);
+  let consent = null;
+  try { consent = localStorage.getItem(CONSENT_KEY); } catch (e) { /* storage blocked: ask each time */ }
+  const remember = (v) => { try { localStorage.setItem(CONSENT_KEY, v); } catch (e) { /* ignore */ } };
 
   if (consent === 'granted') {
     loadTrackers();
   } else if (consent !== 'denied') {
-    showConsentBanner();
+    // Ask once the visitor has had a moment with the page, so the question
+    // does not cover the first screen while it is still being read.
+    let asked = false;
+    const ask = () => { if (asked) return; asked = true; window.removeEventListener('scroll', ask); showConsentBanner(); };
+    window.addEventListener('scroll', ask, { passive: true, once: true });
+    setTimeout(ask, 6000);
   }
 
   // ---- Loaders ----------------------------------------------------------
@@ -77,12 +84,14 @@ const CONSENT_KEY = 'analytics_consent'; // 'granted' | 'denied'
       el.addEventListener('click', () => track('resume_download', { location: 'portfolio' }));
     });
 
-    // Project / work card clicks: capture which product and whether live
+    // Project / work card clicks: which product, and which link inside the card
+    // (the live product, the case study, or a client site).
     document.querySelectorAll('.work-card').forEach((el) => {
-      el.addEventListener('click', () => {
+      el.addEventListener('click', (e) => {
+        const link = e.target.closest('a[href]');
+        if (!link) return; // a click on the card body is not a visit
         const title = el.querySelector('.work-title')?.textContent?.trim() || 'unknown';
-        const href = el.getAttribute('href') || '';
-        track('project_click', { project: title, href });
+        track('project_click', { project: title, href: link.getAttribute('href') || '' });
       });
     });
 
@@ -108,32 +117,34 @@ const CONSENT_KEY = 'analytics_consent'; // 'granted' | 'denied'
   function showConsentBanner() {
     const bar = document.createElement('div');
     bar.className = 'consent-banner';
-    bar.setAttribute('role', 'dialog');
-    bar.setAttribute('aria-label', 'Cookie consent');
+    // A non-modal region, announced politely. It does not take keyboard focus:
+    // pulling focus to a cookie question on load interrupts people who are
+    // already reading or tabbing through the page.
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', 'Analytics consent');
+    bar.setAttribute('aria-live', 'polite');
     bar.innerHTML = `
       <span class="consent-text">
-        This site uses analytics (Google Analytics &amp; Microsoft Clarity) to understand
-        how visitors use it. No data is sold.
+        May I use Google Analytics and Microsoft Clarity to see how this site is used?
+        Nothing is sold or shared.
       </span>
       <span class="consent-actions">
-        <button class="consent-btn consent-decline" type="button">Decline</button>
-        <button class="consent-btn consent-accept" type="button">Accept</button>
+        <button class="consent-btn consent-decline" type="button">No thanks</button>
+        <button class="consent-btn consent-accept" type="button">Allow</button>
       </span>`;
-    document.body.appendChild(bar);
-    requestAnimationFrame(() => {
-      bar.classList.add('visible');
-      // Move focus to the primary action so keyboard / screen-reader users
-      // land on the dialog instead of having to hunt for it.
-      bar.querySelector('.consent-accept').focus({ preventScroll: true });
-    });
+    // Placed right after the skip link, so a keyboard or screen-reader user
+    // meets the question early and does not have to tab through the whole page.
+    const skip = document.querySelector('.skip-link');
+    if (skip) skip.after(bar); else document.body.prepend(bar);
+    requestAnimationFrame(() => requestAnimationFrame(() => bar.classList.add('visible')));
 
     bar.querySelector('.consent-accept').addEventListener('click', () => {
-      localStorage.setItem(CONSENT_KEY, 'granted');
+      remember('granted');
       bar.remove();
       loadTrackers();
     });
     bar.querySelector('.consent-decline').addEventListener('click', () => {
-      localStorage.setItem(CONSENT_KEY, 'denied');
+      remember('denied');
       bar.remove();
     });
   }

@@ -57,12 +57,17 @@
     }
     </script>
 
+    <!-- Before the stylesheet, so it never waits for it: applies a saved light theme
+         the moment <body> exists (no dark flash). -->
+    <script>
+        (function (d) { var light = false; try { light = localStorage.getItem('theme') === 'light'; } catch (e) { } if (!light) return; d.querySelector('meta[name="theme-color"]').content = '#F6F7F9'; new MutationObserver(function (m, o) { if (d.body) { d.body.classList.add('light-mode'); o.disconnect(); } }).observe(d.documentElement, { childList: true }); })(document);
+    </script>
+
     <link rel="preload" as="font" type="font/woff2" href="../fonts/instrumentserif-latin.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="../fonts/instrumentserif-italic-latin.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="../fonts/inter-latin.woff2" crossorigin>
-    <link rel="preload" as="font" type="font/woff2" href="../fonts/jetbrainsmono-latin.woff2" crossorigin>
 
-    <link rel="stylesheet" href="../css/site.css?v=3.5.0">
+    <link rel="stylesheet" href="../css/site.css?v=4.0.0">
 
     <link rel="icon" type="image/x-icon" href="../photos/YA-Favicon.ico">
     <link rel="apple-touch-icon" href="../photos/nav-brand.png">
@@ -93,20 +98,28 @@
 
     <header class="site-nav" id="siteNav">
         <nav class="container nav-inner" aria-label="Primary">
-            <a class="brand" href="../index.html" aria-label="Yash Adake, home">
-                <img class="brand-mark" src="../photos/nav-brand2.webp" alt="Yash Adake" width="40" height="40">
+            <a class="brand" href="../" aria-label="Yash Adake, home">
+                <img class="brand-mark" src="../photos/nav-brand-96.webp" alt="Yash Adake" width="40" height="40">
             </a>
 
             <div class="nav-links">
-                <a class="nav-link" href="../index.html">Home</a>
-                <a class="nav-link" href="../index.html#products">Products</a>
-                <a class="nav-link" href="../index.html#work">Work</a>
-                <a class="nav-link" href="../index.html#about">About</a>
-                <a class="nav-link active" href="../index.html#writing">Writing</a>
-                <a class="nav-link" href="../index.html#contact">Contact</a>
+                <a class="nav-link" href="../">Home</a>
+                <a class="nav-link" href="../#products">Products</a>
+                <a class="nav-link" href="../#work">Work</a>
+                <a class="nav-link" href="../#about">About</a>
+                <a class="nav-link active" href="../#writing">Writing</a>
+                <a class="nav-link" href="../#contact">Contact</a>
             </div>
 
             <div class="nav-actions">
+                <button class="nav-console" id="navConsole" type="button" aria-label="Search this site">
+                    <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                    <span>Search</span>
+                    <kbd>Ctrl K</kbd>
+                </button>
+                <button class="icon-btn nav-search" id="navSearch" type="button" aria-label="Search this site">
+                    <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                </button>
                 <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle dark / light mode">
                     <svg class="icon" id="themeIcon" aria-hidden="true"><use href="#i-sun"/></svg>
                 </button>
@@ -118,18 +131,18 @@
     </header>
 
     <div class="nav-panel" id="navPanel">
-        <a href="../index.html">Home <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a href="../index.html#products">Products <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a href="../index.html#work">Work <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a href="../index.html#about">About <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a href="../index.html#writing">Writing <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a href="../index.html#contact">Contact <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a href="../">Home <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a href="../#products">Products <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a href="../#work">Work <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a href="../#about">About <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a href="../#writing">Writing <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a href="../#contact">Contact <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </div>
 
         <main id="main">
         <section class="cs-hero">
             <div class="container">
-                <a class="cs-back" href="../index.html#writing"><svg class="icon" aria-hidden="true"><use href="#i-chev-left"/></svg> All writing</a>
+                <a class="cs-back" href="../#notes"><svg class="icon" aria-hidden="true"><use href="#i-chev-left"/></svg> All writing</a>
                 <p class="eyebrow">Engineering note · Architecture</p>
                 <h1 class="cs-title cs-title-note">Make the privacy claim <em>falsifiable</em></h1>
                 <p class="cs-lede">“We respect your privacy” is a sentence. A Network tab that stays empty while the app works is <strong>evidence</strong>. The difference between the two is an architectural decision, not a copywriting one.</p>
@@ -194,12 +207,12 @@
                     <p class="footer-tagline">Backend &amp; Platform Engineer · Remote-friendly worldwide · GMT+5:30</p>
                 </div>
                 <div class="footer-links">
-                    <a href="../index.html">Home</a>
-                    <a href="../index.html#products">Products</a>
-                    <a href="../index.html#work">Work</a>
-                    <a href="../index.html#about">About</a>
-                    <a href="../index.html#writing">Writing</a>
-                    <a href="../index.html#contact">Contact</a>
+                    <a href="../">Home</a>
+                    <a href="../#products">Products</a>
+                    <a href="../#work">Work</a>
+                    <a href="../#about">About</a>
+                    <a href="../#writing">Writing</a>
+                    <a href="../#contact">Contact</a>
                 </div>
                 <div class="footer-socials">
                     <a href="https://www.linkedin.com/in/yash-adake/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg class="icon icon-brand" aria-hidden="true"><use href="#i-linkedin"/></svg></a>
@@ -222,8 +235,8 @@
         <div class="cursor-label" id="cursorLabel"></div>
     </div>
 
-    <script src="../js/app.js?v=3.4.0" defer></script>
-    <script src="../js/analytics.js?v=2.0.1" defer></script>
+    <script src="../js/app.js?v=4.0.0" defer></script>
+    <script src="../js/analytics.js?v=2.1.0" defer></script>
 </body>
 
 </html>

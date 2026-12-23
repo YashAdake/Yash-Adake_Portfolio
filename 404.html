@@ -10,12 +10,15 @@
     <meta name="robots" content="noindex, follow">
     <meta name="theme-color" content="#0B0E14">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Every path on this page starts with "/": GitHub Pages serves it at
+         whatever address was missing, so relative paths would break one
+         folder down (for example /work/typo). Fonts are self-hosted. -->
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/instrumentserif-latin.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-latin.woff2" crossorigin>
 
-    <link rel="stylesheet" href="css/site.css?v=3.5.0">
-    <link rel="icon" type="image/x-icon" href="/photos/nav-brand.png">
+    <link rel="stylesheet" href="/css/site.css?v=4.0.0">
+    <link rel="icon" type="image/x-icon" href="/photos/YA-Favicon.ico">
+    <link rel="apple-touch-icon" href="/photos/nav-brand.png">
 
     <style>
         .err {
@@ -75,6 +78,9 @@
             font-family: var(--font-mono);
             font-size: var(--step--1);
             color: var(--text-mute);
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
             padding: 0.4rem 0.8rem;
             border: 1px solid var(--line);
             border-radius: var(--r-sm);
@@ -96,18 +102,19 @@
             <p class="err-code">4<em>0</em>4</p>
             <p class="eyebrow err-status"><span class="status"><span class="status-dot"></span></span> resource not found</p>
             <h1 class="err-title">This route doesn't resolve.</h1>
-            <p class="err-msg">The page you're after has moved, been retired, or never existed. Let's get you back to something that's live.</p>
+            <p class="err-msg">The page you are after has moved, been retired, or never existed. These are all live:</p>
 
-            <a href="index.html" class="btn">
+            <a href="/" class="btn">
                 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 9.5V21h14V9.5"/></svg>
                 Back to home
             </a>
 
             <nav class="err-links" aria-label="Quick links">
                 <a href="/#products">Products</a>
+                <a href="/work/optiresume.html">OptiResume case study</a>
                 <a href="/#work">Work</a>
                 <a href="/#about">About</a>
-                <a href="/#writing">Writing</a>
+                <a href="/#writing">Writing and videos</a>
                 <a href="/#contact">Contact</a>
             </nav>
         </div>

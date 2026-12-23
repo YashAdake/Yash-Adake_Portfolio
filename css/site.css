@@ -154,7 +154,6 @@ body.light-mode {
 }
 
 html {
-    scroll-behavior: smooth;
     scroll-padding-top: 5rem;
     -webkit-text-size-adjust: 100%;
 }
@@ -300,7 +299,10 @@ ul {
     padding-block: var(--section-y);
 }
 
-/* Skip layout/paint for below-fold sections on first render (faster) */
+/* First paint: skip layout and paint for the sections below the fold.
+   Once the page has loaded and the browser is idle, js/app.js adds .laid-out
+   and everything is laid out for real, so in-page links land exactly and the
+   scroll bar shows the true length of the page. */
 #products,
 #work,
 #about,
@@ -308,7 +310,16 @@ ul {
 #contact,
 .site-footer {
     content-visibility: auto;
-    contain-intrinsic-size: auto 720px;
+    contain-intrinsic-size: auto 1600px;
+}
+
+.laid-out #products,
+.laid-out #work,
+.laid-out #about,
+.laid-out #writing,
+.laid-out #contact,
+.laid-out .site-footer {
+    content-visibility: visible;
 }
 
 /* Hairline divider */
@@ -512,16 +523,16 @@ body.light-mode .section-title em {
 }
 
 /* ---------- 9. SCROLL-REVEAL UTILITY (replaces AOS) --------- */
+/* Content is visible by default. js/app.js adds .reveal-on to <html> only
+   when it is running, so a blocked or failed script never hides the page. */
 [data-reveal] {
-    opacity: 0;
-    transform: translateY(16px);
     transition: opacity var(--dur-3) var(--ease), transform var(--dur-3) var(--ease);
     transition-delay: var(--reveal-d, 0ms);
 }
 
-[data-reveal].is-visible {
-    opacity: 1;
-    transform: none;
+.reveal-on [data-reveal]:not(.is-visible) {
+    opacity: 0;
+    transform: translateY(16px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -710,7 +721,7 @@ body.light-mode .section-title em {
     transform: translateY(-12px);
     opacity: 0;
     visibility: hidden;
-    transition: transform var(--dur-2) var(--ease), opacity var(--dur-2) var(--ease), visibility var(--dur-2);
+    transition: transform var(--dur-2) var(--ease), opacity var(--dur-2) var(--ease), visibility 0s linear var(--dur-2);
 }
 
 .nav-panel.open {
@@ -1014,8 +1025,8 @@ body.light-mode .metric-value {
     }
 
     .hero-tagline {
-        font-size: var(--step-2);
-        max-width: 22ch;
+        font-size: clamp(1.2rem, 0.95rem + 0.55vw, 1.45rem);
+        max-width: 38ch;
     }
 }
 
@@ -1531,7 +1542,7 @@ body.light-mode .metric-value {
     padding: var(--gutter);
     opacity: 0;
     visibility: hidden;
-    transition: opacity var(--dur-2) var(--ease), visibility var(--dur-2);
+    transition: opacity var(--dur-2) var(--ease), visibility 0s linear var(--dur-2);
 }
 
 .certi-lightbox.open {
@@ -1944,9 +1955,23 @@ a.contact-value:hover {
 
 @media (min-width: 768px) {
     .footer-row {
-        grid-template-columns: 1fr auto auto;
+        grid-template-columns: 1fr auto;
         align-items: center;
+    }
+
+    .footer-brand {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (min-width: 1024px) {
+    .footer-row {
+        grid-template-columns: 1fr auto auto;
         gap: var(--space-7);
+    }
+
+    .footer-brand {
+        grid-column: auto;
     }
 }
 
@@ -1980,7 +2005,7 @@ a.contact-value:hover {
     opacity: 0;
     visibility: hidden;
     transform: translateY(8px);
-    transition: opacity var(--dur-2) var(--ease), transform var(--dur-2) var(--ease), visibility var(--dur-2);
+    transition: opacity var(--dur-2) var(--ease), transform var(--dur-2) var(--ease), visibility 0s linear var(--dur-2);
 }
 
 .scroll-to-top.visible {
@@ -2036,12 +2061,22 @@ a.contact-value:hover {
     justify-content: center;
     gap: var(--space-3);
     background: var(--bg);
-    transition: opacity var(--dur-3) var(--ease), visibility var(--dur-3);
+    /* Self-dismissing: the page underneath is already painted, and this
+       fades away on its own whether or not any script has loaded. */
+    animation: introOut 0.35s var(--ease) 0.2s forwards;
 }
 
-#loading.done {
-    opacity: 0;
-    visibility: hidden;
+@keyframes introOut {
+    to {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
+/* Shown once per browser tab (the inline script in <head> sets .seen). */
+.seen #loading,
+#loading[hidden] {
+    display: none;
 }
 
 .loading-logo {
@@ -2121,7 +2156,12 @@ body.light-mode .loading-ya {
     font-size: var(--step--1);
     letter-spacing: 0.03em;
     color: var(--text-mute);
-    animation: fadeLine 0.7s var(--ease) 0.15s both;
+    animation: fadeLine 0.3s var(--ease) both;
+}
+
+/* The line is chosen by the script in <head>; this is the fallback. */
+.loading-text::before {
+    content: var(--intro-line, "systems that disappear into reliability");
 }
 
 .loading-caret {
@@ -2168,7 +2208,7 @@ body.light-mode .loading-ya {
     padding-top: 12vh;
     opacity: 0;
     visibility: hidden;
-    transition: opacity var(--dur-2) var(--ease), visibility var(--dur-2);
+    transition: opacity var(--dur-2) var(--ease), visibility 0s linear var(--dur-2);
 }
 
 .cmdk.open {
@@ -2269,25 +2309,17 @@ body.light-mode .loading-ya {
     color: var(--text-mute);
 }
 
-/* Floating console trigger (mobile FAB) */
-.cmdk-fab {
-    position: fixed;
-    right: var(--space-5);
-    bottom: calc(var(--space-5) + 58px);
-    z-index: var(--z-nav);
-    width: 46px;
-    height: 46px;
-    display: grid;
-    place-items: center;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--r-md);
-    background: var(--surface);
-    color: var(--accent);
-    cursor: pointer;
+/* Search trigger in the nav bar on phones and tablets; the desktop bar
+   shows the wider "Search  Ctrl K" control instead. */
+@media (min-width: 1024px) {
+    .nav-search {
+        display: none;
+    }
 }
 
-@media (min-width: 1024px) {
-    .cmdk-fab {
+/* The keyboard hints mean nothing on a touch screen. */
+@media (hover: none) {
+    .cmdk-footer {
         display: none;
     }
 }
@@ -2467,10 +2499,16 @@ body.light-mode .loading-ya {
     animation-delay: 0.47s;
 }
 
-/* Translate-only (opacity stays 1) so the portrait (the LCP element)
-   paints immediately instead of fading in late. */
+/* Translate-only (opacity stays 1) for the portrait, the name and the
+   tagline: one of them is the largest thing on the first screen, so it has
+   to be painted in the very first frame instead of fading in late. */
 .hero-portrait {
     animation: heroRise 0.7s var(--ease) 0.1s both;
+}
+
+.hero-content>.hero-name,
+.hero-content>.hero-tagline {
+    animation-name: heroRise;
 }
 
 @keyframes heroRise {
@@ -3244,4 +3282,532 @@ body.light-mode .cs-note-label { color: #8A5A00; }
 body.light-mode .err-status { color: #4B5563; }
 @media (max-width: 1023px) {
     .scroll-hint { display: none; }
+}
+
+/* ============================================================
+   31. DECEMBER 2026 REFRESH
+   Layout fixes found by testing at 12 screen sizes, plus the new
+   blocks: work at ArthaVedh, TechTalks videos, engineering notes.
+   ============================================================ */
+
+/* ---------- 31.1 Hero: the photo is on the first screen everywhere */
+.hero-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4) var(--space-5);
+    margin: 0;
+}
+
+.metric {
+    align-content: start;
+}
+
+.metric-value {
+    order: -1; /* figure above its label; the label comes first in the markup for screen readers */
+    font-size: var(--step-2);
+    line-height: 1.1;
+}
+
+.metric-label {
+    font-size: 0.75rem;
+    line-height: 1.45;
+}
+
+@media (max-width: 420px) {
+    .hero-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Phones: a compact portrait above the name, so there is a face on screen one. */
+@media (max-width: 767px) {
+    .hero {
+        padding-top: calc(64px + var(--space-5));
+    }
+
+    .hero-inner {
+        gap: var(--space-4);
+    }
+
+    .hero-portrait {
+        order: -1;
+        width: 96px;
+        border-radius: 24px;
+        box-shadow: var(--shadow-1), 0 0 0 4px var(--accent-tint);
+    }
+
+    /* The system map sits behind the text here: keep it quiet. */
+    .hero-field {
+        opacity: 0.5;
+    }
+}
+
+/* Tablets: the two-column composition, sized down, instead of the phone stack. */
+@media (min-width: 768px) and (max-width: 1023px) {
+    .hero {
+        align-items: center;
+    }
+
+    .hero-inner {
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+        align-items: center;
+        gap: var(--space-6);
+    }
+
+    .hero-portrait {
+        width: min(100%, 300px);
+        margin-left: auto;
+    }
+}
+
+@media (min-width: 1024px) {
+    .hero-metrics {
+        grid-template-columns: repeat(4, auto);
+        justify-content: space-between;
+    }
+
+    .metric-label {
+        max-width: 17ch;
+    }
+}
+
+.hero-tagline {
+    text-wrap: pretty; /* no one-word last line */
+}
+
+/* Short phone screens held sideways: no full-height hero, tighter rhythm. */
+@media (max-height: 480px) and (orientation: landscape) {
+    .hero {
+        min-height: 0;
+        padding-top: calc(64px + var(--space-4));
+    }
+}
+
+/* ---------- 31.2 Large screens: use the room -------------------- */
+@media (min-width: 1600px) {
+    :root {
+        --container: clamp(1120px, 70vw, 1400px);
+    }
+
+    .hero-portrait {
+        width: min(100%, 520px);
+    }
+}
+
+/* ---------- 31.3 Touch targets and small labels ----------------- */
+.work-action,
+.copy-btn,
+.consent-btn {
+    min-height: 44px;
+}
+
+.footer-links a,
+a.contact-value,
+.cs-back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+
+.footer-links {
+    gap: 0 var(--space-4);
+}
+
+.work-stack span,
+.list-label,
+.stack-label,
+.cmdk-group-label,
+.cmdk-footer,
+.cs-fact dt,
+.cs-decision-label,
+.cs-note-label,
+.cs-next-label,
+.demo-label,
+.scroll-hint {
+    font-size: 0.75rem;
+}
+
+/* The floating button would sit on top of "Send message" on a phone. */
+@media (max-width: 1023px) {
+    .scroll-to-top.near-form {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
+/* Certificate viewer on phones: the close button gets its own band
+   instead of covering a corner of the certificate. */
+@media (max-width: 640px) {
+    .certi-lightbox-content {
+        padding-top: 60px;
+    }
+
+    .certi-lightbox-close {
+        top: 8px;
+        right: 8px;
+    }
+}
+
+.certi-lightbox-content img {
+    height: auto;
+}
+
+/* ---------- 31.4 Consent bar: small, and never over the hero ---- */
+.consent-banner {
+    padding: var(--space-3);
+    gap: var(--space-2) var(--space-3);
+}
+
+/* Below desktop width the bar sits above the row that holds the page-view
+   chip and the to-top button, so nothing overlaps. */
+@media (max-width: 1023px) {
+    .consent-banner {
+        bottom: 68px;
+        transform: translateX(-50%) translateY(calc(100% + 100px));
+    }
+
+    .consent-banner.visible {
+        transform: translateX(-50%);
+    }
+}
+
+@media (max-width: 600px) {
+    .consent-banner {
+        left: var(--space-3);
+        right: var(--space-3);
+        bottom: 64px;
+        width: auto;
+        transform: translateY(calc(100% + 100px));
+    }
+
+    .consent-banner.visible {
+        transform: none;
+    }
+
+    .consent-text {
+        flex: 1 1 100%;
+    }
+
+    .consent-actions {
+        margin-left: auto;
+    }
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+    .consent-banner {
+        flex-wrap: nowrap;
+    }
+
+    .consent-text {
+        flex: 1 1 auto;
+    }
+}
+
+/* ---------- 31.5 Group labels inside a section ------------------ */
+.group-label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-block: var(--space-7) var(--space-5);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-mute);
+}
+
+.group-label::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+}
+
+.section-header + .group-label {
+    margin-top: 0;
+}
+
+/* ---------- 31.6 Work at ArthaVedh ------------------------------ */
+.xp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: var(--space-5);
+}
+
+.xp-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    overflow: hidden;
+    transition: border-color var(--dur-2) var(--ease), transform var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease);
+}
+
+/* Accent rule that draws itself across the top on hover */
+.xp-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent-solid), var(--accent-strong));
+    transform: scaleX(0.14);
+    transform-origin: left;
+    transition: transform var(--dur-3) var(--ease);
+}
+
+.xp-card:hover {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--line-strong));
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-2);
+}
+
+.xp-card:hover::before {
+    transform: scaleX(1);
+}
+
+.xp-title {
+    font-size: var(--step-1);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: var(--text);
+}
+
+.xp-desc {
+    color: var(--text-dim);
+    font-size: var(--step-0);
+}
+
+.xp-card .work-stack {
+    margin-top: auto;
+    padding-top: var(--space-3);
+}
+
+/* ---------- 31.7 TechTalks videos ------------------------------- */
+.talks {
+    display: grid;
+    gap: var(--space-6);
+    margin-bottom: var(--space-2);
+    padding: var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background:
+        radial-gradient(90% 120% at 100% 0%, var(--accent-tint), transparent 60%),
+        var(--surface);
+    overflow: hidden;
+}
+
+.talks-intro {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+    min-width: 0;
+}
+
+.talks-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--step-2);
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+}
+
+.talks-desc {
+    color: var(--text-dim);
+    max-width: 58ch;
+}
+
+.talks-desc strong {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.talks-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+}
+
+/* A swipeable strip of the six parts */
+.talks-reel {
+    list-style: none;
+    display: flex;
+    gap: var(--space-3);
+    min-width: 0;
+    margin: 0 calc(var(--space-5) * -1) calc(var(--space-2) * -1);
+    padding: var(--space-1) var(--space-5) var(--space-3);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--space-5);
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+}
+
+.talk-card {
+    flex: 0 0 auto;
+    width: clamp(132px, 38vw, 168px);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-md);
+    background: #0B0E14; /* the stills are dark in both themes */
+    overflow: hidden;
+    scroll-snap-align: start;
+    transition: transform var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease);
+}
+
+.talk-card img {
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    object-fit: cover;
+}
+
+.talk-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.7);
+}
+
+.talk-cap {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 0.65rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.8rem;
+    font-weight: 500;
+    line-height: 1.25;
+    color: #E7EAF0;
+}
+
+.talk-no {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.4rem;
+    height: 1.4rem;
+    border-radius: 6px;
+    background: rgba(124, 140, 248, 0.2);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: #B3BCFF;
+}
+
+@media (min-width: 1024px) {
+    .talks {
+        grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+        align-items: center;
+        gap: var(--space-7);
+        padding: var(--space-6);
+    }
+
+    .talks-reel {
+        margin: 0 calc(var(--space-6) * -1) 0 0;
+        padding: var(--space-2) var(--space-6) var(--space-3) 0;
+        scroll-padding-inline: 0;
+        /* fade the far edge so it reads as "there is more this way" */
+        -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent);
+        mask-image: linear-gradient(90deg, #000 86%, transparent);
+    }
+}
+
+.writing-list + .group-label,
+.writing-footer + .group-label {
+    margin-top: var(--space-7);
+}
+
+/* ---------- 31.8 Contact form: spam trap ------------------------ */
+/* Clipped to nothing rather than display:none, so simple bots still fill it. */
+.form-trap {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ---------- 31.9 Page-view chip --------------------------------- */
+/* One layer under the nav and its phone menu, so an open menu covers it. */
+.visitor-counter {
+    z-index: calc(var(--z-nav) - 1);
+}
+
+.visitor-counter.is-fresh .visitor-dot {
+    animation: pulse-dot 2.4s var(--ease) 3;
+}
+
+@media (max-width: 767px) {
+    .visitor-counter {
+        left: var(--space-3);
+        bottom: var(--space-3);
+        padding: 0.3rem 0.6rem;
+    }
+
+    /* Top of the home page: beside the portrait, where there is free room,
+       instead of on top of the figures at the bottom of the first screen. */
+    .visitor-counter.at-top {
+        top: calc(64px + var(--space-5) + 32px);
+        right: var(--gutter);
+        bottom: auto;
+        left: auto;
+    }
+
+    .scroll-to-top {
+        right: var(--space-3);
+        bottom: var(--space-3);
+    }
+}
+
+/* ---------- 31.10 Print ------------------------------------------ */
+@media print {
+
+    .site-nav,
+    .nav-panel,
+    .hero-field,
+    .scroll-progress,
+    .scroll-to-top,
+    .visitor-counter,
+    .consent-banner,
+    .cursor,
+    .cmdk,
+    #loading,
+    .scroll-hint,
+    .certi-arrow {
+        display: none !important;
+    }
+
+    body {
+        background: #fff;
+        color: #000;
+    }
+
+    [data-reveal] {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}
+
+/* ---------- 31.11 Overlays take focus the instant they open ----- */
+/* Closed: visibility flips to hidden only after the fade has finished.
+   Open: it flips at once. With a timed visibility transition the element is
+   still "hidden" on the frame it opens, so the browser refuses to focus the
+   search box (typing went nowhere) or the certificate viewer's close button. */
+.nav-panel.open,
+.certi-lightbox.open,
+.cmdk.open,
+.scroll-to-top.visible {
+    transition-delay: 0s;
+}
+
+/* ---------- 31.12 Smooth scrolling, once the page has loaded ---- */
+/* js/app.js adds this class after load. Until then a link from another page
+   (for example /#writing) lands at once instead of animating down the page. */
+html.smooth-scroll {
+    scroll-behavior: smooth;
 }

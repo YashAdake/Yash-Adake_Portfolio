@@ -12,7 +12,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-    <meta name="description" content="Backend, cloud and applied-AI engineer. Three live products built end to end: OptiResume, MyJSON, AirDraw. Remote-friendly, based in India. Open to roles.">
+    <meta name="description" content="Backend and platform engineer. Three live products built end to end: OptiResume, MyJSON and AirDraw. I also teach as TechTalks with Yash. Based in India, open to remote roles.">
     <meta name="author" content="Yash Adake">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 
@@ -47,6 +47,26 @@
 
     <meta name="theme-color" content="#0B0E14">
 
+    <!-- Runs before first paint, and before the stylesheet so it never waits for it.
+         1. Skips the intro on a repeat view in this tab.
+         2. Applies a saved light theme the moment <body> exists (no dark flash).
+         3. Picks the line shown under the intro mark.
+         There are no scripts in <body> before the content, so the browser can read
+         the whole page while the stylesheet is still downloading. -->
+    <script>
+        (function (d) {
+            var r = d.documentElement, light = false;
+            try { if (sessionStorage.getItem('seen')) r.className += ' seen'; else sessionStorage.setItem('seen', '1'); } catch (e) { }
+            try { light = localStorage.getItem('theme') === 'light'; } catch (e) { }
+            if (light) {
+                d.querySelector('meta[name="theme-color"]').content = '#F6F7F9';
+                new MutationObserver(function (m, o) { if (d.body) { d.body.classList.add('light-mode'); o.disconnect(); } }).observe(r, { childList: true });
+            }
+            var lines = ['systems that disappear into reliability', 'where backend meets applied AI', 'less magic, more reliability', 'from service boundaries to shipped product', 'good systems are quiet systems'];
+            r.style.setProperty('--intro-line', '"' + lines[Math.floor(Math.random() * lines.length)] + '"');
+        })(document);
+    </script>
+
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
@@ -70,7 +90,9 @@
             "https://www.linkedin.com/in/yash-adake/",
             "https://github.com/YashAdake",
             "https://twitter.com/yash_adake",
-            "https://www.instagram.com/yash_adake/"
+            "https://www.instagram.com/yash_adake/",
+            "https://www.instagram.com/techtalks_with_yash/",
+            "https://www.linkedin.com/newsletters/techtalks-with-yash-7329856064940675072/"
         ],
         "owns": [
             { "@type": "SoftwareApplication", "name": "OptiResume", "url": "https://optiresume.in" },
@@ -90,7 +112,7 @@
                 "url": "https://optiresume.in",
                 "applicationCategory": "BusinessApplication",
                 "operatingSystem": "Web browser",
-                "description": "A campus-placement platform: a 28-rule deterministic ATS score, semantic JD matching, per-job resume tailoring, LinkedIn auditing and an application tracker, plus a full preparation hub with a 100-problem coding track, timed test series, mock papers, revision cards, an MBA track and a verified campus-drives directory.",
+                "description": "A free placement platform for students and freshers: a 28-rule resume score with no AI in the number, per-job resume tailoring, mock tests for 26 companies, 252 coding problems with a code judge, 7,618 practice questions, a campus-drives directory that cites each company's own page, and job openings read from employers' own job boards.",
                 "author": { "@type": "Person", "name": "Yash Adake", "url": "https://yashadake.com" },
                 "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
             },
@@ -132,9 +154,8 @@
     <link rel="preload" as="font" type="font/woff2" href="fonts/instrumentserif-latin.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="fonts/instrumentserif-italic-latin.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="fonts/inter-latin.woff2" crossorigin>
-    <link rel="preload" as="font" type="font/woff2" href="fonts/jetbrainsmono-latin.woff2" crossorigin>
 
-    <link rel="stylesheet" href="css/site.css?v=3.5.0">
+    <link rel="stylesheet" href="css/site.css?v=4.0.0">
 
     <link rel="icon" type="image/x-icon" href="photos/YA-Favicon.ico">
     <link rel="apple-touch-icon" href="photos/nav-brand.png">
@@ -164,30 +185,18 @@
             <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
             <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></symbol>
             <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6"/></symbol>
+            <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L7.5 3.64A1 1 0 0 0 6 4.5z"/></symbol>
         </defs>
     </svg>
 
-    <!-- Preloader -->
+    <!-- Intro mark: once per tab, fades out by itself (css/site.css) -->
     <div id="loading" aria-hidden="true">
         <div class="loading-logo">
             <span class="loading-ring"></span>
             <span class="loading-ya">YA</span>
         </div>
-        <p class="loading-line"><span class="loading-text">systems that disappear into reliability</span><span class="loading-caret"></span></p>
+        <p class="loading-line"><span class="loading-text"></span><span class="loading-caret"></span></p>
     </div>
-    <script>
-        (function () {
-            var lines = [
-                "systems that disappear into reliability",
-                "where backend meets applied AI",
-                "less magic, more reliability",
-                "from service boundaries to shipped product",
-                "good systems are quiet systems"
-            ];
-            var el = document.querySelector('.loading-text');
-            if (el) el.textContent = lines[Math.floor(Math.random() * lines.length)];
-        })();
-    </script>
 
     <div class="scroll-progress" id="scrollProgress"></div>
 
@@ -195,7 +204,7 @@
     <header class="site-nav" id="siteNav">
         <nav class="container nav-inner" aria-label="Primary">
             <a class="brand" href="#home" aria-label="Yash Adake, home">
-                <img class="brand-mark" src="photos/nav-brand2.webp" alt="Yash Adake" width="40" height="40">
+                <img class="brand-mark" src="photos/nav-brand-96.webp" alt="Yash Adake" width="40" height="40">
             </a>
 
             <div class="nav-links">
@@ -208,10 +217,13 @@
             </div>
 
             <div class="nav-actions">
-                <button class="nav-console" id="navConsole" type="button" aria-label="Open command menu">
+                <button class="nav-console" id="navConsole" type="button" aria-label="Search this site">
                     <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
                     <span>Search</span>
-                    <kbd>⌘K</kbd>
+                    <kbd>Ctrl K</kbd>
+                </button>
+                <button class="icon-btn nav-search" id="navSearch" type="button" aria-label="Search this site">
+                    <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
                 </button>
                 <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle dark / light mode">
                     <svg class="icon" id="themeIcon" aria-hidden="true"><use href="#i-sun"/></svg>
@@ -264,7 +276,7 @@
                         <text class="topo-label is-accent" x="968" y="106" text-anchor="middle">optiresume.in</text>
                         <text class="topo-label" x="1019" y="304" text-anchor="start">fastapi</text>
                         <text class="topo-label" x="876" y="438" text-anchor="middle">ai gateway</text>
-                        <text class="topo-label" x="1005" y="546" text-anchor="middle">gemma · groq</text>
+                        <text class="topo-label" x="1005" y="546" text-anchor="middle">groq · llm</text>
                         <text class="topo-label" x="710" y="558" text-anchor="middle">neon postgres</text>
                         <text class="topo-label" x="461" y="336" text-anchor="end">one-euro · canvas</text>
                     </g>
@@ -276,7 +288,7 @@
                 <div class="hero-content">
                     <p class="eyebrow hero-status"><span class="status status-live"><span class="status-dot"></span></span> Open to remote roles &amp; consulting</p>
                     <h1 class="hero-name">Yash <em>Adake</em></h1>
-                    <p class="hero-tagline">Backend and platform engineer. I build products that stay up, stay private and explain their own numbers, with the applied AI on top. <strong>I ship end to end: design, backend, infrastructure and launch.</strong></p>
+                    <p class="hero-tagline">Backend and platform engineer. I build products that stay up, keep your data private and can explain their own numbers. <strong>Design, backend, infrastructure, launch: I ship all of it.</strong></p>
                     <p class="hero-meta">
                         Software Engineer at <a href="https://arthavedh.com/" target="_blank" rel="noopener noreferrer">ArthaVedh Consulting</a> · Based in India (GMT+5:30)
                     </p>
@@ -295,15 +307,16 @@
                         <a href="photos/Yash-Adake_Resume.pdf" download aria-label="Download resume"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg></a>
                     </div>
 
-                    <div class="hero-metrics">
-                        <div class="metric"><span class="metric-value">2+</span><span class="metric-label">Years in production engineering</span></div>
-                        <div class="metric"><span class="metric-value">3</span><span class="metric-label">Products shipped solo</span></div>
-                        <div class="metric"><span class="metric-value">1,200+</span><span class="metric-label">Newsletter subscribers</span></div>
-                    </div>
+                    <dl class="hero-metrics">
+                        <div class="metric"><dt class="metric-label">Years in production</dt><dd class="metric-value">2+</dd></div>
+                        <div class="metric"><dt class="metric-label">Products live, built solo</dt><dd class="metric-value">3</dd></div>
+                        <div class="metric"><dt class="metric-label">OptiResume releases in 4 weeks</dt><dd class="metric-value">95</dd></div>
+                        <div class="metric"><dt class="metric-label">Newsletter subscribers</dt><dd class="metric-value">1,300+</dd></div>
+                    </dl>
                 </div>
 
                 <div class="hero-portrait">
-                    <img src="photos/me1.webp" srcset="photos/me1.webp 723w" sizes="(max-width: 575px) 60vw, (max-width: 1023px) 40vw, 460px" alt="Yash Adake" width="460" height="460" decoding="async" fetchpriority="high">
+                    <img src="photos/me1.webp" srcset="photos/me1-240.webp 240w, photos/me1.webp 460w, photos/me1-720.webp 720w" sizes="(max-width: 767px) 96px, (max-width: 1023px) 300px, (max-width: 1279px) 420px, (max-width: 1599px) 460px, 520px" alt="Yash Adake" width="460" height="460" decoding="async" fetchpriority="high">
                 </div>
             </div>
 
@@ -323,20 +336,20 @@
                     <article class="work-card" data-reveal>
                         <div class="work-visual">
                             <span class="work-status"><span class="status status-live" data-live-url="https://optiresume.in"><span class="status-dot"></span><span class="status-text">Live</span></span></span>
-                            <img class="work-shot" src="photos/projects/optiresume.webp?v=2" alt="The OptiResume landing page: a free ATS score from 28+ rules with no AI in the number, JD-tailored resumes and 6,300+ practice questions" loading="lazy" decoding="async" width="1120" height="630">
+                            <img class="work-shot" src="photos/projects/optiresume.webp?v=3" alt="The OptiResume home page in December 2026: live job openings, company mock tests, coding practice and a resume score" loading="lazy" decoding="async" width="1120" height="630">
                             <span class="work-logotype">Opti<em>Resume</em></span>
                         </div>
                         <div class="work-meta">
                             <span class="work-tag">SaaS · Applied AI · Own domain</span>
                             <h3 class="work-title">OptiResume</h3>
-                            <p class="work-stats">28+ ATS rules · 6,300+ practice questions · 100+ sign-ups</p>
-                            <p class="work-desc">A placement platform for students, live at <strong>optiresume.in</strong>. Score the resume honestly, tailor it to a job, audit LinkedIn, then prepare for the test and the interview.</p>
+                            <p class="work-stats">7,618 practice questions · mocks for 26 companies · 252 coding problems</p>
+                            <p class="work-desc">A free placement platform for students and freshers, live at <strong>optiresume.in</strong>. Check the resume, practise for the test, find real openings and walk into the drive prepared.</p>
                             <ul class="work-outcomes">
-                                <li><strong>Hybrid by design.</strong> 28+ deterministic rules compute the score. The AI only writes: STAR rewrites, cover letters and per-job tailoring, behind one cost-aware gateway.</li>
-                                <li><strong>A full prep half.</strong> The 100-problem Code Century, timed mocks, revision cards, a campus-drives directory and OA guides for top recruiters.</li>
-                                <li><strong>Built to be trusted.</strong> Resumes are parsed and discarded, sessions end after 8 hours, and scores can be verified through a QR certificate.</li>
+                                <li><strong>Rules score, AI only writes.</strong> 28 fixed rules compute the resume score, so the same resume gets the same number twice. The AI rewrites and tailors, behind one gateway that caps its cost.</li>
+                                <li><strong>A full preparation side.</strong> 98 mock papers for 26 companies, a code judge in 10 languages, and job openings read from employers' own job boards.</li>
+                                <li><strong>Built to be trusted.</strong> The resume file is read in memory and discarded, sessions end after 8 hours, and every certificate can be checked by QR code.</li>
                             </ul>
-                            <div class="work-stack"><span>FastAPI</span><span>Neon Postgres</span><span>Next.js 14</span><span>Gemma</span><span>Groq</span><span>Render</span></div>
+                            <div class="work-stack"><span>FastAPI</span><span>Neon Postgres</span><span>Next.js 15</span><span>React 19</span><span>Groq</span><span>Render</span><span>Vercel</span></div>
                             <div class="work-actions">
                                 <a class="work-action work-action-primary" href="https://optiresume.in" target="_blank" rel="noopener noreferrer">Open OptiResume <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
                                 <a class="work-action" href="work/optiresume.html">Read the case study <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
@@ -353,7 +366,7 @@
                         <div class="work-meta">
                             <span class="work-tag">Devtools · Privacy-first</span>
                             <h3 class="work-title">MyJSON</h3>
-                            <p class="work-stats">Real jq 1.8 in WASM · 7 formats · 100% in-browser</p>
+                            <p class="work-stats">Real jq 1.8 in WASM · 7 formats · fully in-browser</p>
                             <p class="work-desc">A keyboard-first JSON/YAML workstation that runs <em>entirely</em> in your browser. Open DevTools and watch the Network tab stay silent.</p>
                             <ul class="work-outcomes">
                                 <li><strong>Real jq 1.8</strong> compiled to WebAssembly, plus JSONPath and JSON Pointer, all evaluating live as you type.</li>
@@ -401,9 +414,46 @@
                 <header class="section-header" data-reveal>
                     <p class="eyebrow">Selected work</p>
                     <h2 class="section-title"><em>Selected</em> work</h2>
-                    <p class="section-kicker">Client work carried to production, from an agritech storefront to a clean-energy lead pipeline.</p>
+                    <p class="section-kicker">Platform engineering at ArthaVedh Consulting, and client sites carried to production.</p>
                 </header>
 
+                <h3 class="group-label" data-reveal>At ArthaVedh Consulting · 2024 to now</h3>
+                <div class="xp-grid">
+                    <article class="xp-card" data-reveal>
+                        <span class="work-tag">Fintech · Lead backend developer</span>
+                        <h4 class="xp-title">Stanli, a treasury management platform</h4>
+                        <p class="xp-desc">A treasury platform built as 10 Go and Python services. Bank statements in CAMT.053 and MT940 flow through Apache NiFi pipelines into 50+ PostgreSQL tables, and cash-flow forecasts come from Prophet and XGBoost models.</p>
+                        <ul class="work-outcomes">
+                            <li>Multi-tenant by design: JWT sign-in, role-based access and a hierarchy of permissions</li>
+                            <li>One integration layer for three LLM providers, used for treasury insights</li>
+                        </ul>
+                        <div class="work-stack"><span>Go</span><span>Python</span><span>PostgreSQL</span><span>Apache NiFi</span><span>Docker</span><span>Envoy</span></div>
+                    </article>
+
+                    <article class="xp-card" data-reveal>
+                        <span class="work-tag">Automation · AI agents</span>
+                        <h4 class="xp-title">A workflow automation platform on n8n</h4>
+                        <p class="xp-desc">35+ event-driven workflows in production: KYC and e-signature pipelines, DevOps automation, and chains of AI agents that keep their memory in PostgreSQL.</p>
+                        <ul class="work-outcomes">
+                            <li>MCP servers that let AI agents work with Jira and GitLab</li>
+                            <li>A document chatbot with retrieval over a vector store</li>
+                        </ul>
+                        <div class="work-stack"><span>n8n</span><span>PostgreSQL</span><span>MCP</span><span>Webhooks</span><span>Supabase</span></div>
+                    </article>
+
+                    <article class="xp-card" data-reveal>
+                        <span class="work-tag">DevOps · Kubernetes</span>
+                        <h4 class="xp-title">Keeping services up on Kubernetes</h4>
+                        <p class="xp-desc">I build and run Dockerised microservices on Kubernetes clusters hosted on CloudJiffy, and I am the one who chases the failures down.</p>
+                        <ul class="work-outcomes">
+                            <li>Scheduling failures, port conflicts, restart loops and resource limits, found and fixed in production</li>
+                            <li>Multi-node deployments, service exposure and load balancing; API and load tests in SoapUI</li>
+                        </ul>
+                        <div class="work-stack"><span>Kubernetes</span><span>Docker</span><span>CloudJiffy</span><span>FastAPI</span><span>Flask</span></div>
+                    </article>
+                </div>
+
+                <h3 class="group-label" data-reveal>Client sites</h3>
                 <div class="work-grid">
                     <a href="https://navavedagro.in/" target="_blank" rel="noopener noreferrer" class="work-card" data-reveal>
                         <div class="work-visual">
@@ -413,12 +463,12 @@
                         <div class="work-meta">
                             <span class="work-tag">E-commerce · Agritech</span>
                             <h3 class="work-title">Navaved Agro</h3>
-                            <p class="work-desc">Brand and storefront for an Ayurvedic food-products company in Kolhapur: clean consumer-facing design, responsive catalog, natural palette.</p>
+                            <p class="work-desc">Brand and storefront for an Ayurvedic food-products company in Kolhapur: a clean consumer-facing design, a responsive catalogue and a natural palette.</p>
                             <ul class="work-outcomes">
-                                <li>Shipped a live D2C storefront with WhatsApp-based ordering</li>
-                                <li>Mobile-first catalog for a non-technical merchant team</li>
+                                <li>A live storefront where customers order over WhatsApp</li>
+                                <li>A mobile-first catalogue built for a non-technical merchant team</li>
                             </ul>
-                            <div class="work-stack"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
+                            <div class="work-stack"><span>React</span><span>Vite</span><span>FastAPI</span><span>PostgreSQL</span></div>
                         </div>
                     </a>
 
@@ -454,9 +504,9 @@
                 <div class="about-grid">
                 <div class="about-prose" data-reveal>
                     <p class="about-lead">I'm a <strong>Software Engineer at <a href="https://arthavedh.com/" target="_blank" rel="noopener noreferrer">ArthaVedh Consulting</a></strong>. I build platforms in Python, Docker, Kubernetes and PostgreSQL where backend meets DevOps: service boundaries, API gateways, and infrastructure dependable enough that nobody above it has to think about it.</p>
-                    <p>Outside work I have shipped three products of my own, solo and end to end, and I write a LinkedIn newsletter on DevOps and applied AI.</p>
+                    <p>Outside work I have shipped three products of my own, solo and end to end. The largest, <strong>OptiResume</strong>, went through 95 releases between 20 November and 17 December 2026. I also teach what I learn: <strong>TechTalks with Yash</strong> is a LinkedIn newsletter with 1,300+ subscribers, and now a short-video channel too.</p>
                     <p>I started at ArthaVedh as an intern (Mar to Sep 2024) and got my first production exposure to cloud infrastructure there. Before that: Spring Boot at <strong>LiNS</strong>, client web work at <strong>ONE IT Solutions</strong>, and a volunteer full-stack season with the <strong>IEEE Bombay Section</strong>.</p>
-                    <p>Right now I'm studying <strong>generative and agentic AI</strong> in earnest: how agents plan, choose their tools and recover when things go wrong. I intend to build my share of AI-native software.</p>
+                    <p>Most of my building now happens with <strong>AI coding agents</strong> in the loop. I plan the work, set the rules, review what comes back and test it before it ships. The interesting problem is no longer typing the code. It is keeping an agent's output correct, checked and honest about what it did not verify.</p>
 
                     <blockquote class="about-quote">Great systems aren't loud. They disappear into reliability.</blockquote>
                 </div>
@@ -467,7 +517,8 @@
                     <ul class="about-list">
                         <li><span class="list-label">Role</span><span>Software Engineer · ArthaVedh Consulting</span></li>
                         <li><span class="list-label">Location</span><span>Maharashtra, India (IST)</span></li>
-                        <li><span class="list-label">Exploring</span><span>Agentic AI, LLM tool-use, workflow automation</span></li>
+                        <li><span class="list-label">Building</span><span>OptiResume · TechTalks with Yash</span></li>
+                        <li><span class="list-label">Exploring</span><span>Agentic AI, LLM tool use, workflow automation</span></li>
                     </ul>
                     </div>
 
@@ -484,8 +535,16 @@
                     <div class="about-panel-group">
                     <h3 class="about-subtitle">Path</h3>
                     <ul class="about-list">
-                        <li><span class="list-label">Mar-Sep 2024</span><span>Intern · ArthaVedh Consulting, then full-time engineer</span></li>
-                        <li><span class="list-label">2020-2024</span><span>B.Tech Computer Science · DKTE Institute · CGPA 8.5/10</span></li>
+                        <li><span class="list-label">2024 to now</span><span>ArthaVedh Consulting · intern from March 2024, then full-time engineer</span></li>
+                        <li><span class="list-label">2020 to 2024</span><span>B.Tech, Computer Science and Engineering · DKTE Institute, Ichalkaranji</span></li>
+                    </ul>
+                    </div>
+
+                    <div class="about-panel-group">
+                    <h3 class="about-subtitle">Recognition</h3>
+                    <ul class="about-list">
+                        <li><span class="list-label">DKTE Institute</span><span>Best Project of the Year</span></li>
+                        <li><span class="list-label">AICTE and IBM SkillsBuild</span><span>Best Project Award, internship</span></li>
                     </ul>
                     </div>
                 </aside>
@@ -554,40 +613,90 @@
                 <header class="section-header" data-reveal>
                     <p class="eyebrow">Writing</p>
                     <h2 class="section-title"><em>Writing</em></h2>
-                    <p class="section-kicker">TechTalks with Yash: my LinkedIn newsletter on DevOps, cloud and applied AI, written to make complex tech simple.</p>
+                    <p class="section-kicker">TechTalks with Yash: complex tech in simple words. A LinkedIn newsletter, and now short videos.</p>
                 </header>
 
                 <div class="newsletter-strip" data-reveal>
                     <div>
                         <p class="newsletter-name">TechTalks with Yash</p>
-                        <p class="newsletter-meta">LinkedIn newsletter · 1,200+ subscribers · 10+ editions</p>
+                        <p class="newsletter-meta">LinkedIn newsletter · 1,300+ subscribers · 10 editions</p>
                     </div>
                     <a href="https://www.linkedin.com/build-relation/newsletter-follow?entityUrn=7329856064940675072" target="_blank" rel="noopener noreferrer" class="btn">Subscribe on LinkedIn <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
                 </div>
 
+                <div class="talks" id="videos" data-reveal>
+                    <div class="talks-intro">
+                        <p class="work-tag">Short videos · New</p>
+                        <h3 class="talks-title">One idea per video, in under two minutes</h3>
+                        <p class="talks-desc">The first series is <strong>Docker in 6 parts</strong>: image and container, the Dockerfile, layers and the build cache, ports, volumes, and Compose. Every command on screen was run first, and every fact was read at its source.</p>
+                        <p class="talks-desc">The videos come out of a pipeline I designed and direct, built with AI coding agents. A script and a set of HTML scenes go in, and a finished vertical video comes out: a voice generated on my own PC, frames captured one by one in a headless browser so none are dropped, and captions timed to each spoken word.</p>
+                        <div class="work-stack"><span>Python</span><span>Kokoro TTS</span><span>Playwright</span><span>ffmpeg</span><span>HTML scenes</span></div>
+                        <div class="talks-actions">
+                            <a href="https://www.instagram.com/techtalks_with_yash/" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><svg class="icon icon-brand" aria-hidden="true"><use href="#i-instagram"/></svg> Follow on Instagram</a>
+                        </div>
+                    </div>
+                    <ol class="talks-reel" aria-label="Docker in 6 parts">
+                        <li class="talk-card"><img src="photos/video/docker-1.webp" alt="Part 1, image and container: works on my laptop, breaks on the server" loading="lazy" decoding="async" width="360" height="640"><span class="talk-cap"><span class="talk-no">1</span> Image and container</span></li>
+                        <li class="talk-card"><img src="photos/video/docker-2.webp" alt="Part 2, the Dockerfile: not built by hand, you write a recipe" loading="lazy" decoding="async" width="360" height="640"><span class="talk-cap"><span class="talk-no">2</span> The Dockerfile</span></li>
+                        <li class="talk-card"><img src="photos/video/docker-3.webp" alt="Part 3, layers and the build cache: one line changed, install runs again" loading="lazy" decoding="async" width="360" height="640"><span class="talk-cap"><span class="talk-no">3</span> Layers and the cache</span></li>
+                        <li class="talk-card"><img src="photos/video/docker-4.webp" alt="Part 4, ports: the app is running, but you cannot reach it" loading="lazy" decoding="async" width="360" height="640"><span class="talk-cap"><span class="talk-no">4</span> Ports</span></li>
+                        <li class="talk-card"><img src="photos/video/docker-5.webp" alt="Part 5, volumes: remove the container and its data is gone" loading="lazy" decoding="async" width="360" height="640"><span class="talk-cap"><span class="talk-no">5</span> Volumes</span></li>
+                        <li class="talk-card"><img src="photos/video/docker-6.webp" alt="Part 6, Compose: one app, two containers" loading="lazy" decoding="async" width="360" height="640"><span class="talk-cap"><span class="talk-no">6</span> Compose</span></li>
+                    </ol>
+                </div>
+
+                <h3 class="group-label" data-reveal>From the newsletter</h3>
                 <div class="writing-list">
+                    <a href="https://www.linkedin.com/feed/update/urn:li:activity:7540982198204715008/" target="_blank" rel="noopener noreferrer" class="writing-item" data-reveal>
+                        <div class="writing-meta"><span class="writing-tag">Git · Newest</span><span class="writing-date">December 2026</span></div>
+                        <h3 class="writing-title">Git and GitHub for beginners: the guide I wish I had in my first week</h3>
+                        <p class="writing-excerpt">A first-week guide to Git and GitHub. Every command in it was run before it was written down.</p>
+                        <span class="writing-arrow">Read on LinkedIn <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></span>
+                    </a>
                     <a href="https://www.linkedin.com/pulse/kubernetes-beginners-friendly-guide-i-wish-had-when-started-adake-i3z0f" target="_blank" rel="noopener noreferrer" class="writing-item" data-reveal>
-                        <div class="writing-meta"><span class="writing-tag">DevOps</span><span class="writing-date">TechTalks with Yash</span></div>
+                        <div class="writing-meta"><span class="writing-tag">DevOps</span><span class="writing-date">August 2026</span></div>
                         <h3 class="writing-title">Kubernetes for beginners: the friendly guide I wish I had when I started</h3>
                         <p class="writing-excerpt">Every core Kubernetes concept in plain language, with real analogies and cheat sheets.</p>
                         <span class="writing-arrow">Read on LinkedIn <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></span>
                     </a>
                     <a href="https://www.linkedin.com/pulse/observability-beginners-logs-metrics-traces-finally-clear-yash-adake-pflpf" target="_blank" rel="noopener noreferrer" class="writing-item" data-reveal>
-                        <div class="writing-meta"><span class="writing-tag">DevOps · Observability</span><span class="writing-date">TechTalks with Yash</span></div>
+                        <div class="writing-meta"><span class="writing-tag">DevOps · Observability</span><span class="writing-date">August 2026</span></div>
                         <h3 class="writing-title">Observability for beginners: logs, metrics and traces, finally clear</h3>
                         <p class="writing-excerpt">Why the dashboard says green while users see errors, and how OpenTelemetry became the standard.</p>
                         <span class="writing-arrow">Read on LinkedIn <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></span>
                     </a>
                     <a href="https://www.linkedin.com/pulse/tech-talks-yash-building-ai-agents-n8n-turn-ideas-automation-adake-fkg6f" target="_blank" rel="noopener noreferrer" class="writing-item" data-reveal>
-                        <div class="writing-meta"><span class="writing-tag">AI · Automation</span><span class="writing-date">TechTalks with Yash</span></div>
-                        <h3 class="writing-title">Building AI agents with N8N: ideas into intelligent automation</h3>
-                        <p class="writing-excerpt">How to wire up AI agents on the N8N workflow platform, from idea to running automation.</p>
+                        <div class="writing-meta"><span class="writing-tag">AI · Automation</span><span class="writing-date">November 2025</span></div>
+                        <h3 class="writing-title">Building AI agents with n8n: from an idea to a running automation</h3>
+                        <p class="writing-excerpt">How to wire up AI agents on the n8n workflow platform, step by step.</p>
                         <span class="writing-arrow">Read on LinkedIn <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></span>
                     </a>
                 </div>
 
                 <div class="writing-footer" data-reveal>
-                    <a href="https://www.linkedin.com/newsletters/techtalks-with-yash-7329856064940675072/" target="_blank" rel="noopener noreferrer" class="inline-link">More from the newsletter <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                    <a href="https://www.linkedin.com/newsletters/techtalks-with-yash-7329856064940675072/" target="_blank" rel="noopener noreferrer" class="inline-link">All editions on LinkedIn <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                </div>
+
+                <h3 class="group-label" id="notes" data-reveal>Engineering notes</h3>
+                <div class="writing-list">
+                    <a href="notes/floating-dependencies.html" class="writing-item" data-reveal>
+                        <div class="writing-meta"><span class="writing-tag">Dependencies</span><span class="writing-date">From production</span></div>
+                        <h3 class="writing-title">A floating dependency is an unscheduled deploy</h3>
+                        <p class="writing-excerpt">An unpinned library took every AI call down with no deploy of mine anywhere near it.</p>
+                        <span class="writing-arrow">Read the note <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+                    </a>
+                    <a href="notes/latest-aliases.html" class="writing-item" data-reveal>
+                        <div class="writing-meta"><span class="writing-tag">AI in production</span><span class="writing-date">From production</span></div>
+                        <h3 class="writing-title">Never gate production on a -latest alias</h3>
+                        <p class="writing-excerpt">A model alias looks like a convenience. It is a dependency on someone else's roadmap.</p>
+                        <span class="writing-arrow">Read the note <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+                    </a>
+                    <a href="notes/falsifiable-privacy.html" class="writing-item" data-reveal>
+                        <div class="writing-meta"><span class="writing-tag">Privacy</span><span class="writing-date">From MyJSON</span></div>
+                        <h3 class="writing-title">Make the privacy claim falsifiable</h3>
+                        <p class="writing-excerpt">"Trust us" is the weakest privacy claim. State it as something a sceptic can test in ten seconds.</p>
+                        <span class="writing-arrow">Read the note <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+                    </a>
                 </div>
             </div>
         </section>
@@ -603,7 +712,7 @@
 
                 <div class="contact-grid">
                     <div class="contact-info-col" data-reveal>
-                        <p class="contact-reply">I read every message and reply personally.</p>
+                        <p class="contact-reply">I read every message and reply myself, usually within two working days.</p>
                         <div class="contact-rows">
                             <div class="contact-row">
                                 <span class="contact-label">Email</span>
@@ -643,29 +752,34 @@
                         <form name="submit-to-google-sheet" id="contactForm" class="contact-form" novalidate>
                             <div class="form-group">
                                 <label for="name">Name</label>
-                                <input type="text" name="Name" id="name" placeholder="Your name" required minlength="2" autocomplete="name">
+                                <input type="text" name="Name" id="name" placeholder="Your name" required minlength="2" maxlength="100" autocomplete="name" aria-describedby="nameError">
                                 <span class="error-message" id="nameError" role="alert"></span>
                             </div>
                             <div class="form-group">
                                 <label for="email">Email</label>
-                                <input type="email" name="Email" id="email" placeholder="you@domain.com" required autocomplete="email" inputmode="email">
+                                <input type="email" name="Email" id="email" placeholder="you@domain.com" required maxlength="254" autocomplete="email" inputmode="email" aria-describedby="emailError">
                                 <span class="error-message" id="emailError" role="alert"></span>
                             </div>
                             <div class="form-group">
                                 <label for="subject">Subject</label>
-                                <input type="text" name="Subject" id="subject" placeholder="What's it about?" required minlength="3">
+                                <input type="text" name="Subject" id="subject" placeholder="What's it about?" required minlength="3" maxlength="200" aria-describedby="subjectError">
                                 <span class="error-message" id="subjectError" role="alert"></span>
                             </div>
                             <div class="form-group">
                                 <label for="message">Message</label>
-                                <textarea name="Message" id="message" rows="5" placeholder="Tell me a bit about your project or question…" required minlength="10"></textarea>
+                                <textarea name="Message" id="message" rows="5" placeholder="Tell me a bit about your project or question…" required minlength="10" maxlength="5000" aria-describedby="messageError"></textarea>
                                 <span class="error-message" id="messageError" role="alert"></span>
+                            </div>
+                            <div class="form-trap" aria-hidden="true">
+                                <label for="hpNote">Leave this field empty</label>
+                                <input type="text" name="hp_note" id="hpNote" tabindex="-1" autocomplete="off">
                             </div>
                             <button type="submit" class="btn btn-full" id="submitBtn">
                                 <span class="btn-text">Send message</span>
                                 <svg class="icon" aria-hidden="true"><use href="#i-send"/></svg>
                             </button>
-                            <div id="msg" class="message" aria-live="polite"></div>
+                            <div id="msg" class="message" role="status" aria-live="polite"></div>
+                            <noscript><p class="message error">This form needs JavaScript. Please use WhatsApp or LinkedIn on this page instead.</p></noscript>
                         </form>
                     </div>
                 </div>
@@ -704,9 +818,8 @@
 
     <!-- Floating chrome -->
     <button id="scrollToTop" class="scroll-to-top" type="button" aria-label="Scroll to top"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></button>
-    <button id="cmdkFab" class="cmdk-fab" type="button" aria-label="Open command menu"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button>
-    <div class="visitor-counter" id="visitorCounter" aria-label="Visitor count">
-        <span class="visitor-dot"></span><span id="visitorCount">···</span><span class="visitor-label">visits</span>
+    <div class="visitor-counter" id="visitorCounter" aria-label="Page views across this site" hidden>
+        <span class="visitor-dot"></span><span id="visitorCount">···</span><span class="visitor-label">views</span>
     </div>
 
     <!-- Certificate lightbox -->
@@ -714,7 +827,7 @@
         <div class="certi-lightbox-backdrop"></div>
         <div class="certi-lightbox-content">
             <button class="certi-lightbox-close" type="button" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
-            <img src="" alt="Selected certificate" id="certiLightboxImg">
+            <img alt="" id="certiLightboxImg" width="880" height="660">
             <div class="certi-lightbox-caption" id="certiLightboxCaption">
                 <span id="certiLightboxTitle"></span>
                 <span id="certiLightboxIssuer"></span>
@@ -729,8 +842,8 @@
     </div>
 
     <!-- Scripts -->
-    <script src="js/app.js?v=3.4.0" defer></script>
-    <script src="js/analytics.js?v=2.0.1" defer></script>
+    <script src="js/app.js?v=4.0.0" defer></script>
+    <script src="js/analytics.js?v=2.1.0" defer></script>
 </body>
 
 </html>
