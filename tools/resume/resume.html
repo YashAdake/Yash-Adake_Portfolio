@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  Source of photos/Yash-Adake_Resume.pdf. Edit the text here, then rebuild the PDF:
+      node tools/resume/build.mjs
+  Plain text only: no icons, columns, tables or images, so resume parsers read it in order.
+-->
+<head>
+    <meta charset="UTF-8">
+    <meta name="robots" content="noindex">
+    <title>Yash Adake, Resume</title>
+    <style>
+        @page { size: A4; margin: 12mm 14mm 12mm 14mm; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { font-size: 10pt; }
+        body { font-family: Cambria, Georgia, "Times New Roman", serif; color: #000; line-height: 1.27; }
+        a { color: inherit; text-decoration: none; }
+        h1 { font-size: 25pt; font-weight: 400; text-align: center; font-variant: small-caps; letter-spacing: 0.04em; line-height: 1.1; }
+        .contact { text-align: center; margin-top: 2pt; }
+        .contact span + span::before { content: "  |  "; white-space: pre; color: #444; }
+        h2 { font-size: 12pt; font-weight: 700; border-bottom: 0.8pt solid #000; padding-bottom: 1pt; margin: 8.5pt 0 3.5pt; break-after: avoid; }
+        p { margin: 0; }
+        .skills p { margin-left: 10pt; }
+        .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12pt; break-after: avoid; }
+        .row b { font-size: 10.8pt; }
+        .sub { font-style: italic; }
+        .proj { break-after: avoid; }
+        .item + .item .proj { margin-top: 5pt; }
+        ul { margin: 1.5pt 0 0 22pt; }
+        li { margin-bottom: 1pt; padding-left: 2pt; break-inside: avoid; }
+        .plain li { margin-bottom: 1.5pt; }
+        .keep { break-inside: avoid; }
+    </style>
+</head>
+
+<body>
+    <h1>Yash Adake</h1>
+    <p class="contact"><span>+91-7715982570</span><span><a href="mailto:yashadakeofficial@gmail.com">yashadakeofficial@gmail.com</a></span></p>
+    <p class="contact"><span><a href="https://www.linkedin.com/in/yash-adake/">linkedin.com/in/yash-adake</a></span><span><a href="https://yashadake.com">yashadake.com</a></span><span><a href="https://github.com/YashAdake">github.com/YashAdake</a></span></p>
+
+    <h2>Professional Summary</h2>
+    <p>Software Engineer with 2+ years of experience in designing, developing, and operating backend systems and cloud-native infrastructure. Strong expertise in Python (Flask/FastAPI), Golang, PostgreSQL, Docker, Kubernetes, and workflow orchestration using Apache NiFi and n8n. Experienced in handling production Kubernetes issues, CloudJiffy deployments, R&amp;D initiatives, and proof-of-concept development. Founder and sole engineer of OptiResume (optiresume.in), a placement platform for students that is live in production.</p>
+
+    <h2>Technical Skills</h2>
+    <div class="skills">
+        <p><b>Programming Languages:</b> Python, Golang, Java, TypeScript</p>
+        <p><b>Backend &amp; APIs:</b> Flask, FastAPI, REST APIs, Microservices Architecture</p>
+        <p><b>Frontend:</b> Next.js, React</p>
+        <p><b>Databases:</b> PostgreSQL, MySQL, SQL Optimization</p>
+        <p><b>DevOps &amp; Cloud:</b> Docker, Kubernetes, CloudJiffy, Containerized Deployments, Google Cloud Run, Vercel, Render</p>
+        <p><b>Data &amp; Automation:</b> Apache NiFi, n8n, Workflow Automation</p>
+        <p><b>Applied AI:</b> LLM integration (Groq, OpenAI, Gemini), AI gateway design, AI agents, RAG</p>
+        <p><b>Testing &amp; Tools:</b> SoapUI (API &amp; Load Testing), Git, GitHub, Linux</p>
+        <p><b>API Documentation:</b> OpenAPI Specifications, Swagger</p>
+    </div>
+
+    <h2>Professional Experience</h2>
+    <div class="row"><b>ArthaVedh Consulting Pvt Ltd</b><b>2024 to Present</b></div>
+    <p class="sub">Software Engineer, Backend &amp; DevOps (R&amp;D, POC)</p>
+    <ul>
+        <li>Designed and developed backend services using Python (Flask/FastAPI) and Golang with focus on scalability and performance.</li>
+        <li>Built and maintained Dockerized microservices deployed on Kubernetes clusters.</li>
+        <li>Investigated and resolved production Kubernetes issues including pod scheduling failures, port conflicts, restart loops, and resource constraints.</li>
+        <li>Worked extensively on CloudJiffy infrastructure involving multi-node deployments, service exposure, and load balancing behavior.</li>
+        <li>Designed and implemented automated data ingestion and processing pipelines using Apache NiFi.</li>
+        <li>Built workflow automation and backend orchestration using n8n.</li>
+        <li>Conducted API validation and load testing using SoapUI.</li>
+        <li>Actively involved in research, architecture design, and proof-of-concept development.</li>
+    </ul>
+
+    <h2>Projects</h2>
+    <div class="item">
+        <p class="proj"><b>OptiResume, Placement Platform for Students</b> | Founder and Sole Engineer | <a href="https://optiresume.in">optiresume.in</a></p>
+        <ul>
+            <li>Designed, built and operate, as the only engineer, a free placement-preparation platform for students in India, live in production: a FastAPI (Python 3.12, async) API with 254 routes on PostgreSQL (51 tables, 84 migrations) and a Next.js 15 / React 19 frontend with 117 pages.</li>
+            <li>Built a deterministic ATS resume score from 28 explicit weighted rules with no AI in the score, so the same resume always gets the same number; the LLM is used only to rewrite text and never adds experience the candidate did not claim.</li>
+            <li>Routed every LLM call through one gateway with a seven-day cache, request de-duplication, per-user credits, a global daily cap, and redaction of emails, phone numbers and links before the call leaves the server.</li>
+            <li>Built the preparation side: 7,618 practice questions, 98 mock papers for 26 companies, 252 coding problems with a code judge on Google Cloud Run supporting 10 languages (5 run in the browser), and a job feed read every 6 hours from employers' public job boards.</li>
+            <li>Designed for privacy and security: uploaded resume files are parsed in memory and never stored, sessions end after 8 hours, and every finding of a self-run audit of the production system was closed, including an enforced Content Security Policy.</li>
+            <li>Shipped 95 production releases between 20 Nov and 17 Dec 2026, each tagged with a one-line revert, with add-only database migrations and backups proven by restoring them.</li>
+            <li><b>Technologies:</b> Python, FastAPI, PostgreSQL (Neon), Next.js, React, TypeScript, Groq, Google Cloud Run, Render, Vercel, Cloudflare, GitHub Actions.</li>
+        </ul>
+    </div>
+
+    <div class="item">
+        <p class="proj"><b>Stanli, Treasury Management System</b> | Lead Backend Developer</p>
+        <ul>
+            <li>Architected a microservices-based treasury platform with 10 services (Go/Python) processing bank statements and generating ML-powered cash flow forecasts.</li>
+            <li>Implemented Apache NiFi ETL pipelines for automated CAMT.053/MT940 XML statement processing, populating 50+ PostgreSQL tables with transaction data.</li>
+            <li>Implemented multi-tenant SaaS architecture with JWT authentication, role-based access control, and hierarchical permission system.</li>
+            <li>Built a multi-LLM integration framework (OpenAI, Claude, Gemini) for AI-powered treasury insights and financial analysis.</li>
+            <li>Designed an OHLC charting system using TradingView Lightweight Charts for real-time treasury data visualization.</li>
+            <li><b>Technologies:</b> Go, Python, PostgreSQL, Apache NiFi, Docker, React, Envoy Proxy, Prophet, XGBoost.</li>
+        </ul>
+    </div>
+
+    <div class="item">
+        <p class="proj"><b>Enterprise Workflow Automation Platform (n8n)</b></p>
+        <ul>
+            <li>Architected and deployed 35+ event-driven workflows orchestrating multi-agent AI systems, KYC verification pipelines, and DevOps automation across distributed services.</li>
+            <li>Built a hierarchical AI agent system integrating OpenAI GPT-4 models with PostgreSQL memory management, enabling autonomous code generation, security auditing, and quality assurance workflows with structured JSON output parsing.</li>
+            <li>Implemented end-to-end KYC/e-signature automation integrating third-party APIs (Digitap AI), conditional logic, email notifications (Mailjet), and webhook-based event processing with comprehensive error handling and retry mechanisms.</li>
+            <li>Developed DevOps automation tools for Jira issue management and GitLab operations using MCP (Model Context Protocol) servers, enabling seamless integration between AI agents and external development tools.</li>
+            <li>Designed a RAG-powered chatbot leveraging Supabase vector stores, OpenAI embeddings, and Microsoft OneDrive integration for intelligent document retrieval and conversational AI capabilities.</li>
+        </ul>
+    </div>
+
+    <div class="item keep">
+        <p class="proj"><b>Cloud-Native Data Pipelines (NiFi + PostgreSQL)</b></p>
+        <ul>
+            <li>Built automated pipelines to monitor incoming files, detect formats, transform data, and persist into PostgreSQL.</li>
+            <li>Integrated pipelines with backend services for real-time data availability.</li>
+            <li>Implemented logging, error handling, and fault tolerance for production readiness.</li>
+        </ul>
+    </div>
+
+    <div class="item keep">
+        <p class="proj"><b>DigiRation, Slot-Based Ration Distribution System</b></p>
+        <ul>
+            <li>Designed a web and Android-based system to reduce overcrowding at ration shops using slot booking.</li>
+            <li>Implemented backend services using Java and Spring Boot.</li>
+            <li>Enabled transparent transaction tracking, reporting, and auditability.</li>
+            <li><b>Tech Stack:</b> Spring Boot, HTML, CSS, JavaScript, Bootstrap, Flutter.</li>
+        </ul>
+    </div>
+
+    <div class="item keep">
+        <h2>Education</h2>
+        <div class="row"><b>DKTE Society's Textile &amp; Engineering Institute, Ichalkaranji</b><b>2024</b></div>
+        <div class="row sub"><span>B.Tech, Computer Science and Engineering</span><span>CGPA: 8.12 / 10</span></div>
+    </div>
+
+    <div class="item keep">
+        <h2>Certifications</h2>
+        <ul class="plain">
+            <li>DataCamp: Python</li>
+            <li>IIT Bombay Spoken Tutorial: Java</li>
+            <li>IIT Bombay Spoken Tutorial: MySQL</li>
+        </ul>
+    </div>
+
+    <div class="item keep">
+        <h2>Achievements</h2>
+        <ul class="plain">
+            <li>Best Project of the Year at DKTE's Textile and Engineering Institute.</li>
+            <li>Best Project Award, AICTE &amp; IBM SkillsBuild Internship.</li>
+        </ul>
+    </div>
+
+    <div class="item keep">
+        <h2>Leadership &amp; Activities</h2>
+        <ul class="plain">
+            <li>Technical Director, ACSES, DKTE.</li>
+            <li>Outreach and Corporate Director, CodeChef DKTE.</li>
+            <li>Event Lead and Programming MCQ Setter, National Level Tech Symposium.</li>
+        </ul>
+    </div>
+</body>
+
+</html>
